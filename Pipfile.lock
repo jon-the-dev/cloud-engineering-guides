@@ -38,11 +38,12 @@
         },
         "bracex": {
             "hashes": [
-                "sha256:a27eaf1df42cf561fed58b7a8f3fdf129d1ea16a81e1fadd1d17989bc6384beb",
-                "sha256:efdc71eff95eaff5e0f8cfebe7d01adf2c8637c8c92edaf63ef348c241a82418"
+                "sha256:3833e61c2f092d5aa0468fa2e6c6e990a306185abf763b6d122f0158e59c58a5",
+                "sha256:b73f718d6bd98d8419e45df02426c86e9967c179949f779340d6c3a8c83b9111"
             ],
-            "markers": "python_version >= '3.8'",
-            "version": "==2.4"
+            "index": "pypi",
+            "markers": "python_version >= '3.10'",
+            "version": "==3.0"
         },
         "cairocffi": {
             "hashes": [
