@@ -1,0 +1,3 @@
+# Real variable values and build output stay out of git.
+*.auto.pkrvars.hcl
+packer-manifest.json

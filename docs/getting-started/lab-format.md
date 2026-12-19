@@ -90,6 +90,7 @@ Run `make check` before opening a pull request. CI runs the same checks.
 
 - Terraform must pass `terraform fmt`, `terraform validate` and `tflint`.
 - Pin `required_version` and every provider version.
+- Packer templates must pass `packer fmt` and `packer validate`, with `required_version` and every plugin pinned. Shell scripts must pass `shellcheck`.
 - Never commit credentials, state files or `.tfvars` files that hold secrets.
 - Use roles and OIDC. No lab creates an IAM user or a long-lived access key.
 - Tag everything through the provider's `default_tags`, with at least `Project` and `Environment`.

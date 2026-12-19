@@ -81,6 +81,10 @@ nav:
       - devops/CICDplatforms.md
       - devops/Immutable.md
       - devops/Packer.md
+      - devops/pkr-102-azure-image.md
+      - devops/pkr-103-gcp-image.md
+      - devops/pkr-104-multi-cloud.md
+      - devops/pkr-201-ami-lifecycle.md
       - devops/ConfigMgmt.md
       - Databases.md
   - Containers:

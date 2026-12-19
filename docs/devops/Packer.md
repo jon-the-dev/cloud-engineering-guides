@@ -267,3 +267,10 @@ If a build was interrupted, Packer may not have removed its temporary resources.
 - Add a `manifest` post-processor so the build writes the AMI ID to a JSON file a pipeline can read.
 - Set `deprecate_at` so old images are marked deprecated automatically, and write down a retention rule: how many past AMIs do you keep, and what deletes the rest?
 - Build an ARM image: change the filter to `arm64` and the instance type to `t4g.micro`.
+
+## Next labs
+
+- [PKR-102: Bake an Azure image with Packer](./pkr-102-azure-image.md)
+- [PKR-103: Bake a Google Cloud image with Packer](./pkr-103-gcp-image.md)
+- [PKR-104: One template, three clouds](./pkr-104-multi-cloud.md)
+- [PKR-201: AMI lifecycle on AWS](./pkr-201-ami-lifecycle.md)
