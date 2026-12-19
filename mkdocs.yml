@@ -50,6 +50,11 @@ nav:
       - terraform/tf-103-variables-outputs.md
       - terraform/tf-104-remote-state.md
       - terraform/tf-105-modules.md
+      - terraform/tf-201-environments.md
+      - terraform/tf-202-tagging-naming.md
+      - terraform/tf-203-testing-scanning.md
+      - terraform/tf-204-refactoring-drift.md
+      - terraform/tf-205-secrets-state.md
   - AWS:
       - AWS.md
       - AWS/aws-101-account-guardrails.md
@@ -94,12 +99,6 @@ nav:
       - sre/incident-response.md
       - sre/toil-automation.md
       - sre/oncall-practices.md
-  - Terraform 200:
-      - terraform/tf-201-environments.md
-      - terraform/tf-202-tagging-naming.md
-      - terraform/tf-203-testing-scanning.md
-      - terraform/tf-204-refactoring-drift.md
-      - terraform/tf-205-secrets-state.md
   - Resources:
       - Resources.md
       - Patterns/Serverless.md

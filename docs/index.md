@@ -7,11 +7,12 @@ I've had tons of help in my career: Google, teammates, leaders, and one senior L
 Work through these in order. Each stage assumes the one before it.
 
 1. **Get set up.** Install the tools and lock down your AWS account in [Prerequisites](./getting-started/prerequisites.md), then read [How labs work](./getting-started/lab-format.md).
-2. **Learn the platform.** Start with [AWS](./AWS.md). The [Azure](./Azure.md) track covers the same ground with less depth.
-3. **Put infrastructure in code.** Terraform lessons are being written ([#39](https://github.com/jon-the-dev/cloud-engineering-guides/issues/39), [#40](https://github.com/jon-the-dev/cloud-engineering-guides/issues/40)).
-4. **Ship through a pipeline.** Read [CI/CD](./CICD.md) and start the [CI/CD labs](./cicd/cicd-101-first-pipeline.md), which end with environment promotion and rollback.
-5. **Package and run workloads.** [Containers](./Containers.md) and [immutable images](./devops/Immutable.md).
-6. **Keep it running.** The [SRE](./SRE.md) section covers SLOs, alerting, incidents and on-call.
+2. **Put infrastructure in code.** Work through [Terraform fundamentals](./terraform/index.md), from a first apply to remote state and modules.
+3. **Learn the platform.** The [AWS](./AWS.md) labs cover accounts, IAM, networking, compute, secrets and DNS, all built with Terraform. The [Azure](./Azure.md) track is prompts only for now.
+4. **Run more than one environment.** [TF-201](./terraform/tf-201-environments.md) deploys the same code to dev, test and prod. The rest of the 200 level covers tagging, testing and scanning, drift, and secrets.
+5. **Ship through a pipeline.** Read [CI/CD](./CICD.md) and start the [CI/CD labs](./cicd/cicd-101-first-pipeline.md), which end with environment promotion and rollback.
+6. **Package and run workloads.** [Containers](./Containers.md) and [immutable images](./devops/Immutable.md).
+7. **Keep it running.** The [SRE](./SRE.md) section covers SLOs, alerting, incidents and on-call, with labs that build a dashboard, an alarm and a runbook, then break the site on purpose.
 
 ## The running example
 
