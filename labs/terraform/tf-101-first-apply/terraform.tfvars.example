@@ -1,0 +1,2 @@
+# Copy to terraform.tfvars to override the default.
+region = "us-east-1"

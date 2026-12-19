@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars. Never put secrets in this file.
+region      = "us-east-1"
+project     = "labs-tf104"
+environment = "dev"

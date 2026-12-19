@@ -1,0 +1,5 @@
+# Pass explicitly: terraform plan -var-file=prod.tfvars
+region      = "us-east-1"
+project     = "labs-tf103"
+environment = "prod"
+price_class = "PriceClass_100"
