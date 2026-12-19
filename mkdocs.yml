@@ -3,27 +3,46 @@ site_author: Jon Price <jon@jonprice.io>
 site_url: https://jon-the-dev.github.io/cloud-engineering-guides/
 
 theme:
-  name: mkdocs
-  # features:
-  #   - announce.dismiss
-  #   # - content.action.edit
-  #   - header.autohide
-  #   - navigation.top
-  #   - navigation.instant
-  #   - navigation.tabs
-  #   - navigation.tabs.sticky
-  #   - search.suggest
-  #   - search.highlight
-  # icon:
-  #   repo: fontawesome/brands/github
-  # palette:
-  #   primary: green
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    primary: green
 
-repo_url: https://github.com/jon-the-dev/cloud-engineering-guides/tree/main
+repo_url: https://github.com/jon-the-dev/cloud-engineering-guides
 edit_uri: edit/main/docs/
 repo_name: jon-the-dev/cloud-engineering-guides
 
+markdown_extensions:
+  - admonition
+  - attr_list
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - toc:
+      permalink: true
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+not_in_nav: |
+  /GCP/gcp100.md
+
 nav:
+  - Home: index.md
+  - Start here:
+      - getting-started/prerequisites.md
+      - getting-started/lab-format.md
   - AWS:
       - AWS.md
       - AWS/AWS100.md
@@ -33,15 +52,20 @@ nav:
       - Azure.md
       - Azure/Azure100.md
       - Azure/Azure200.md
-  # - GCP:
-  #     - GCP/gcp100.md
+      - Azure/AzureMonitoring.md
   - DevOps:
       - DevOps.md
       - CICD.md
+      - devops/CICD100.md
       - devops/CICDplatforms.md
       - devops/Immutable.md
+      - devops/Packer.md
       - devops/ConfigMgmt.md
+      - Databases.md
+  - Containers:
       - Containers.md
+      - containers/docker-100.md
+      - containers/kube-labs.md
   - SRE:
       - SRE.md
       - sre/slo-error-budgets.md
@@ -49,41 +73,6 @@ nav:
       - sre/incident-response.md
       - sre/toil-automation.md
       - sre/oncall-practices.md
-  - SysAdmin:
-      - Databases.md
-      - apps/AD.md
   - Resources:
       - Resources.md
-
-# plugins:
-#   - social
-#   - search
-#   - awesome-pages
-
-extra:
-  version:
-    default: main
-  consent:
-    title: Cookie consent
-    description: >-
-      We use cookies to recognize your repeated visits and preferences, as well
-      as to measure the effectiveness of our documentation and whether users
-      find what they're searching for. With your consent, you're helping us to
-      make our documentation better.
-  analytics:
-    #   provider: google
-    #   property: G-XXXXXXXXXX
-    feedback:
-      title: Was this page helpful?
-      ratings:
-        - icon: material/emoticon-happy-outline
-          name: This page was helpful
-          data: 1
-          note: >-
-            Thanks for your feedback!
-        - icon: material/emoticon-sad-outline
-          name: This page could be improved
-          data: 0
-          note: >-
-            Thanks for your feedback! Help us improve this page by
-            using our <a href="..." target="_blank" rel="noopener">feedback form</a>.
+      - Patterns/Serverless.md

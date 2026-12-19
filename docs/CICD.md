@@ -1,6 +1,6 @@
 # CI/CD
 
-- [CICD Labs](./devops-tools/CICD100.md)
+- [CICD Labs](./devops/CICD100.md)
 
 ## Deployment Strategies
 
@@ -88,15 +88,15 @@ Complexity: Managing and organizing IaC for large-scale environments can be comp
 
 ### GitHub
 
-##### Repo Tips
+#### Repo Tips
 
-https://github.com/joelparkerhenderson/github-special-files-and-paths
+<https://github.com/joelparkerhenderson/github-special-files-and-paths>
 
-##### Games
+#### Games
 
-https://github.com/joshzcold/Cold-Family-Feud
+<https://github.com/joshzcold/Cold-Family-Feud>
 
-##### Actions
+#### Actions
 
 [GitHub Action for pylint - GitHub Marketplace](https://github.com/marketplace/actions/github-action-for-pylint)
 

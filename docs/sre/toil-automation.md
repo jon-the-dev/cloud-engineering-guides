@@ -105,7 +105,7 @@ metrics_to_track:
 
 ### Automation Hierarchy
 
-```
+```text
 Level 0: No automation (100% manual)
     ↓
 Level 1: Documentation (runbook exists)
@@ -237,6 +237,7 @@ def prioritize_automation(tasks):
 ### Start Small, Iterate
 
 **❌ Don't:**
+
 ```python
 # Try to build the perfect automation from day 1
 def fully_automated_deployment_with_ai_and_ml_and_blockchain():
@@ -247,6 +248,7 @@ def fully_automated_deployment_with_ai_and_ml_and_blockchain():
 ```
 
 **✅ Do:**
+
 ```python
 # Week 1: Basic script
 def deploy_v1():

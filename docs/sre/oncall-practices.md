@@ -88,6 +88,7 @@ swap_process:
 ### Rotation Best Practices
 
 **✅ Do's:**
+
 - Rotate regularly (weekly or bi-weekly)
 - Give at least 48 hours notice before shift starts
 - Allow schedule swaps with proper notification
@@ -95,6 +96,7 @@ swap_process:
 - Ensure at least 2 people know how to handle critical issues
 
 **❌ Don'ts:**
+
 - Don't have same person on-call for more than 2 weeks straight
 - Don't schedule new team members alone for first rotation
 - Don't rotate too frequently (daily rotations are exhausting)
@@ -243,6 +245,7 @@ def analyze_alert_quality(alerts_last_30_days):
 #### Solutions for Alert Fatigue
 
 **1. Adjust Thresholds**
+
 ```yaml
 # Too sensitive (pages every night)
 alert: HighCPU
@@ -255,6 +258,7 @@ for: 15m  # Must be sustained
 ```
 
 **2. Use Alert Grouping**
+
 ```yaml
 # Before: 10 alerts for 10 unhealthy instances
 alert: InstanceUnhealthy
@@ -266,6 +270,7 @@ expr: (unhealthy_instances / total_instances) > 0.2
 ```
 
 **3. Add "for" Clause**
+
 ```promql
 # Prevents flapping alerts
 alert: HighErrorRate
@@ -274,6 +279,7 @@ for: 10m  # Must be true for 10 minutes
 ```
 
 **4. Time-Based Muting**
+
 ```yaml
 # Don't page for expected batch job load
 alert: HighDatabaseLoad
@@ -550,6 +556,7 @@ Team level:
 #### Burnout Prevention Strategies
 
 **1. Limit On-Call Frequency**
+
 ```yaml
 max_oncall_frequency:
   - rule: "No more than 1 week in 6"
@@ -559,6 +566,7 @@ max_oncall_frequency:
 ```
 
 **2. Alert Quality Program**
+
 ```markdown
 Monthly alert review:
 ☐ Review all alerts that fired
@@ -570,6 +578,7 @@ Target: <20% of alerts require action
 ```
 
 **3. Mandatory Time Off After Incidents**
+
 ```yaml
 incident_recovery:
   sev1_incident:
@@ -586,6 +595,7 @@ incident_recovery:
 ```
 
 **4. On-Call Buddy System**
+
 ```markdown
 Pair experienced with less experienced:
 - Buddy reviews on-call person's responses

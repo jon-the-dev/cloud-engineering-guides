@@ -69,11 +69,13 @@ SLIs:
 An error budget is the maximum amount of time your service can be unavailable (or degraded) before violating your SLO.
 
 **Formula:**
-```
+
+```text
 Error Budget = 100% - SLO
 ```
 
 **Example:**
+
 - SLO: 99.9% availability
 - Error Budget: 0.1% unavailable time
 - Per month (30 days): 43.2 minutes of downtime allowed
@@ -143,12 +145,14 @@ Service Health =
 Choose the right SLO measurement approach:
 
 **Request-Based (Good for high-traffic services):**
-```
+
+```text
 SLO: 99.9% of requests in the last 30 days were successful
 ```
 
 **Window-Based (Good for low-traffic services):**
-```
+
+```text
 SLO: Service is available 99.9% of the time in rolling 30-day windows
 ```
 

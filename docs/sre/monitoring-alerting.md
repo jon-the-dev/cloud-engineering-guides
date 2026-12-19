@@ -13,6 +13,7 @@ Every service should be monitored for these four key metrics:
 **Why it matters:** Directly impacts user experience
 
 **How to measure:**
+
 ```python
 # Track percentiles, not just averages!
 metrics = {
@@ -30,12 +31,14 @@ metrics = {
 **What:** How much demand is on your system
 
 **Metrics to track:**
+
 - Requests per second (RPS)
 - Transactions per second (TPS)
 - Concurrent connections
 - Bandwidth usage
 
 **Example Alert:**
+
 ```yaml
 alert: HighTraffic
 expr: rate(http_requests_total[5m]) > 10000
@@ -49,6 +52,7 @@ annotations:
 **What:** Rate of failed requests
 
 **Types of errors to track:**
+
 - HTTP 5xx errors (server errors)
 - HTTP 4xx errors (client errors, track separately)
 - Timeouts
@@ -56,6 +60,7 @@ annotations:
 - Application exceptions
 
 **Example Metrics:**
+
 ```promql
 # Error rate as percentage
 (sum(rate(http_requests_total{status=~"5.."}[5m])) /
@@ -70,6 +75,7 @@ sum(rate(http_requests_total{status=~"5.."}[5m]))
 **What:** How "full" your service is
 
 **Resources to monitor:**
+
 - CPU utilization
 - Memory usage
 - Disk I/O
@@ -79,6 +85,7 @@ sum(rate(http_requests_total{status=~"5.."}[5m]))
 - Thread pool utilization
 
 **Warning Signs:**
+
 ```yaml
 # CPU saturation
 cpu_usage > 80%
@@ -104,12 +111,14 @@ queue_depth > max_processing_rate * 60  # More than 1 min of work queued
 #### 1. Alert on Symptoms, Not Causes
 
 **❌ Bad Alert:**
+
 ```yaml
 alert: HighCPU
 expr: cpu_usage > 80%
 ```
 
 **✅ Good Alert:**
+
 ```yaml
 alert: HighLatency
 expr: p95_latency > 200ms AND cpu_usage > 80%
@@ -171,12 +180,14 @@ annotations:
 #### 4. Avoid Alert Fatigue
 
 **Symptoms of alert fatigue:**
+
 - Alerts being ignored or silenced without investigation
 - Alerts that fire constantly
 - Alerts with no clear action
 - Duplicate alerts for the same issue
 
 **Solutions:**
+
 ```yaml
 # Use 'for' clause to avoid flapping
 alert: HighErrorRate
@@ -238,7 +249,7 @@ rate(node_disk_io_errors_total[5m])
 
 Create dashboards at different levels:
 
-```
+```text
 1. Executive Dashboard (Business Level)
    ├─ Overall availability %
    ├─ Revenue impact
@@ -268,15 +279,15 @@ Create dashboards at different levels:
 
 #### ✅ Do's
 
-1. **Put the most important graphs at the top**
-2. **Use consistent color schemes**
-   - Green = good
-   - Yellow = warning
-   - Red = critical
-3. **Include time range selector**
-4. **Add annotations for deployments and incidents**
-5. **Use meaningful graph titles**
-6. **Include links to runbooks and related dashboards**
+1.  **Put the most important graphs at the top**
+2.  **Use consistent color schemes**
+    - Green = good
+    - Yellow = warning
+    - Red = critical
+3.  **Include time range selector**
+4.  **Add annotations for deployments and incidents**
+5.  **Use meaningful graph titles**
+6.  **Include links to runbooks and related dashboards**
 
 #### ❌ Don'ts
 
@@ -322,11 +333,13 @@ Sections:
 ### Structured Logging
 
 **❌ Bad: Unstructured logs**
+
 ```python
 logger.info(f"User {user_id} logged in from {ip_address}")
 ```
 
 **✅ Good: Structured logs**
+
 ```python
 logger.info("user_login", extra={
     "user_id": user_id,
@@ -363,6 +376,7 @@ logger.critical("Database connection pool exhausted", extra={"pool_size": 100, "
 ### What to Log
 
 **✅ Do Log:**
+
 - Request/response metadata (user ID, endpoint, status, duration)
 - State changes (order created, payment processed, user registered)
 - External API calls (which API, duration, status)
@@ -371,6 +385,7 @@ logger.critical("Database connection pool exhausted", extra={"pool_size": 100, "
 - Performance metrics (query times, cache hits/misses)
 
 **❌ Don't Log:**
+
 - Passwords or secrets
 - Credit card numbers or PII
 - API keys or tokens
@@ -381,7 +396,7 @@ logger.critical("Database connection pool exhausted", extra={"pool_size": 100, "
 
 Centralize logs from all services:
 
-```
+```text
 Application Logs ──┐
 Container Logs ────┼──> Log Shipper ──> Aggregation ──> Storage ──> Search/Analysis
 System Logs ───────┘    (Fluentd)       (Kafka)        (ES)        (Kibana)
@@ -392,6 +407,7 @@ System Logs ───────┘    (Fluentd)       (Kafka)        (ES)     
 ### When to Use Tracing
 
 Tracing is essential for:
+
 - Microservices architectures
 - Complex distributed systems
 - Performance debugging

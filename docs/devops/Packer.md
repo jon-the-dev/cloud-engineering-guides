@@ -16,7 +16,7 @@ In this lab exercise we will use Packer to build an AMI for an AWS EC2 instance.
 
 ### Step 1: Install Packer
 
-The first step is to install Packer on your local machine. You can download the latest version from [here](https://www.packer.io/downloads/). Once you have downloaded the package, follow the instructions provided by Packer's documentation to install it on your system.
+The first step is to install Packer on your local machine. You can download the latest version from the [Packer install page](https://developer.hashicorp.com/packer/install). Once you have downloaded the package, follow the instructions provided by Packer's documentation to install it on your system.
 
 ### Step 2: Create Configuration File
 

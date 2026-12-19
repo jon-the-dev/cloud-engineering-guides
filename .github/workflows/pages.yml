@@ -26,5 +26,5 @@ jobs:
         with:
           python-version: 3.11
       - run: pip install pipenv
-      - run: pipenv install mkdocs mkdocs-material "mkdocs-material[imaging]"
+      - run: pipenv sync
       - run: pipenv run mkdocs gh-deploy --force

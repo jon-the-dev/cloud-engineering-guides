@@ -28,11 +28,11 @@ Site Reliability Engineering (SRE) is a discipline that incorporates aspects of 
 
 ### Monitoring and Observability
 
-- **The Four Golden Signals:**
-  - Latency: How long it takes to serve a request
-  - Traffic: How much demand is placed on your system
-  - Errors: The rate of failed requests
-  - Saturation: How "full" your service is
+-   **The Four Golden Signals:**
+    - Latency: How long it takes to serve a request
+    - Traffic: How much demand is placed on your system
+    - Errors: The rate of failed requests
+    - Saturation: How "full" your service is
 
 ### Automation
 
