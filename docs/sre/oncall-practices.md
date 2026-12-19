@@ -474,9 +474,9 @@ brew install \
   jq \
   httpie
 
-# SSH keys
-if [ ! -f ~/.ssh/id_rsa ]; then
-  echo "⚠️  Set up SSH keys for production access"
+# Cloud access
+if ! aws sts get-caller-identity >/dev/null 2>&1; then
+  echo "Sign in before your shift: aws sso login"
 fi
 
 # VPN
