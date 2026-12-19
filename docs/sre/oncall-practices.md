@@ -2,6 +2,8 @@
 
 [TOC]
 
+Hands-on: [OPS-102](./ops-102-runbook.md) writes and tests a runbook for a real alarm, and [OPS-103](./ops-103-game-day.md) rehearses responding to it.
+
 ## The Philosophy of On-Call
 
 Being on-call means you're the first responder when systems fail. Your job is to:
@@ -244,9 +246,11 @@ def analyze_alert_quality(alerts_last_30_days):
 
 #### Solutions for Alert Fatigue
 
+The four examples below are pseudocode. Expressions like `cpu_usage > 80%`, `for_each` and `mute_windows` show the idea and aren't valid Prometheus or Alertmanager syntax. [Monitoring and alerting](./monitoring-alerting.md) has a real rule.
+
 **1. Adjust Thresholds**
 
-```yaml
+```text
 # Too sensitive (pages every night)
 alert: HighCPU
 expr: cpu_usage > 50%
@@ -259,7 +263,7 @@ for: 15m  # Must be sustained
 
 **2. Use Alert Grouping**
 
-```yaml
+```text
 # Before: 10 alerts for 10 unhealthy instances
 alert: InstanceUnhealthy
 for_each: instance
@@ -271,7 +275,7 @@ expr: (unhealthy_instances / total_instances) > 0.2
 
 **3. Add "for" Clause**
 
-```promql
+```text
 # Prevents flapping alerts
 alert: HighErrorRate
 expr: error_rate > 5%
@@ -280,7 +284,7 @@ for: 10m  # Must be true for 10 minutes
 
 **4. Time-Based Muting**
 
-```yaml
+```text
 # Don't page for expected batch job load
 alert: HighDatabaseLoad
 expr: db_load > 80%

@@ -1,45 +1,34 @@
-# Kube Labs
+# Kubernetes: where to go next
 
-- AWS EKS Masterclass <https://github.com/stacksimplify/aws-eks-kubernetes-masterclass>
+This page isn't a lab. The container track here stops at ECS, because ECS teaches images, registries, task roles and rolling deploys with far less to set up. Kubernetes is the other orchestrator you'll meet at work, and this page says what's different about it and a sensible order to learn it in.
 
-[TOC]
+## What ECS doesn't teach you
 
-## Create a Kubernetes cluster on a cloud platform
+ECS is an AWS API. You describe a service and AWS runs it. Kubernetes is a control plane you (or a managed service like EKS, AKS or GKE) operate, and it brings ideas that have no ECS equivalent:
 
-Create a Kubernetes cluster on a cloud platform using Terraform. Ensure that the cluster is configured to use best practices for security and scalability.
+- Everything is a declarative object stored in the cluster's API: Pods, Deployments, Services, ConfigMaps. Controllers watch those objects and keep changing the real world until it matches. Terraform does that when you run it. Kubernetes does it all the time.
+- Networking is its own subject. Every Pod gets an IP, Services give groups of Pods a stable name, and Ingress or the Gateway API routes outside traffic in. NetworkPolicies are the firewall, and nothing is blocked until you write one.
+- Scheduling is visible. You set resource requests and limits, and the scheduler packs Pods onto nodes. Get the numbers wrong and Pods sit unschedulable or get killed for using too much memory.
+- Access control is separate from AWS IAM. Kubernetes has its own RBAC, and on EKS you also map Pods to IAM roles with EKS Pod Identity.
+- The cluster itself needs care. Kubernetes ships a new minor version about three times a year, and each one is supported for about a year, so cluster and node upgrades are regular work.
+- The ecosystem is large and most of it is optional. Helm, operators, service meshes and custom resources solve real problems you might not have yet.
 
-## Deploy an application to the Kubernetes cluster
+## A sensible order
 
-Deploy an application to the Kubernetes cluster using Terraform. Ensure that the application is configured to use best practices for security and scalability.
+1. Run a cluster on your laptop with [kind](https://kind.sigs.k8s.io/) or [minikube](https://minikube.sigs.k8s.io/docs/). It's free, and you can break it and start over in a minute.
+2. Deploy the image from CTR-101 with a Deployment and a Service, written as plain YAML and applied with `kubectl apply`. Scale it, delete a Pod and watch it come back, roll out a new image tag, roll it back.
+3. Add configuration and health: ConfigMaps, Secrets, readiness and liveness probes, resource requests and limits.
+4. Learn to debug before you need to: `kubectl describe`, `kubectl logs`, `kubectl get events`, and what `CrashLoopBackOff`, `ImagePullBackOff` and `Pending` each mean.
+5. Package the manifests with [Helm](https://helm.sh/docs/) or [Kustomize](https://kustomize.io/) so one definition serves dev and prod with different values.
+6. Only then build a managed cluster in the cloud. On AWS that's EKS, created with Terraform. An EKS control plane costs about $73 a month before any nodes, so build it, learn from it and destroy it.
+7. Deploy with GitOps. [Argo CD](https://argo-cd.readthedocs.io/) or [Flux](https://fluxcd.io/flux/) runs in the cluster, watches a git repository and applies what's there. A merge is a deploy, the repository shows what's running, and nobody needs cluster credentials on a laptop or in a pipeline. Pick either one. Argo CD has a web UI that helps while you're learning.
 
-## Monitor the Kubernetes cluster
+## Good material
 
-Monitor the Kubernetes cluster using Prometheus and Grafana. Ensure that all metrics are being collected and monitored in real time.
+- The official [Kubernetes tutorials](https://kubernetes.io/docs/tutorials/) cover steps 1 to 4 in the browser or on a local cluster.
+- [Kubernetes the Hard Way](https://github.com/kelseyhightower/kubernetes-the-hard-way) builds a cluster by hand. Do it once, after you're comfortable using one, to see what a managed service does for you.
+- The [EKS Workshop](https://www.eksworkshop.com/) is AWS's own hands-on course for step 6.
 
-## Automate deployment of applications to the Kubernetes cluster
+## When to choose which
 
-Automate deployment of applications to the Kubernetes cluster using Jenkins or other CI/CD tools. Ensure that all deployments are done securely and consistently.
-
-## Configure logging for the Kubernetes cluster
-
-Configure logging for the Kubernetes cluster using ELK stack or other logging solutions. Ensure that all logs are being collected and stored securely.
-
-## Configure backups of data stored in the Kubernetes cluster
-
-Configure backups of data stored in the Kubernetes cluster using tools such as Velero or other backup solutions. Ensure that all backups are done securely and regularly scheduled according to best practices.
-
-## Maintain databases in the cloud
-
-Maintain databases in the cloud using tools such as RDS or other database solutions. Ensure that all databases are configured with best practices for security and performance optimization.
-
-## Perform regular maintenance tasks on databases
-
-Perform regular maintenance tasks on databases such as indexing, defragmentation, etc., using tools such as SQL Server Management Studio or other database management tools. Ensure that all maintenance tasks are done according to best practices for security and performance optimization
-
-## Implement semantic versioning for applications deployed in cloud environments
-
-Implement semantic versioning for applications deployed in cloud environments using version control systems such as Git or other version control solutions. Ensure that all versions are tracked accurately and consistently according to best practices
-
-## Implement GitOps workflows for applications deployed in cloud environments
-
-Implement GitOps workflows for applications deployed in cloud environments using tools such as Jenkins X or other CI/CD solutions. Ensure that all deployments are done securely and consistently according to best practices
+If your team runs a handful of services on AWS and nobody wants to operate a platform, ECS on Fargate does the job with less to learn and less to patch. Kubernetes earns its overhead when you need to run on more than one cloud, need something from its ecosystem, or have enough teams and services that a shared platform with its own staff makes sense.

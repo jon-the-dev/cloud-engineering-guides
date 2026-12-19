@@ -2,6 +2,26 @@
 
 [TOC]
 
+## Labs
+
+Three labs put the practices on this page to work on a static website served by S3 and CloudFront. Do them in order.
+
+| Lab | What you do | Cost |
+| --- | --- | --- |
+| [OPS-101: Dashboard and alarm as code](./sre/ops-101-dashboard-alarm.md) | Build a CloudWatch dashboard and a 5xx alarm with Terraform, wired to your email through SNS, and test the alert path | $0 in most accounts |
+| [OPS-102: Write a runbook](./sre/ops-102-runbook.md) | Write and test a runbook for that alarm and link it from the alarm description | $0 |
+| [OPS-103: Game day](./sre/ops-103-game-day.md) | Break the site on purpose, detect it, follow the runbook, find a monitoring gap, write a blameless review | $0 |
+
+## Topics
+
+Background reading for the labs, one page per practice.
+
+- [SLOs and error budgets](./sre/slo-error-budgets.md)
+- [Monitoring and alerting](./sre/monitoring-alerting.md)
+- [Incident response](./sre/incident-response.md)
+- [Toil and automation](./sre/toil-automation.md)
+- [On-call practices](./sre/oncall-practices.md)
+
 ## What is SRE?
 
 Site Reliability Engineering (SRE) is a discipline that incorporates aspects of software engineering and applies them to infrastructure and operations problems. The main goals are to create scalable and highly reliable software systems. SRE was pioneered by Google and has become a standard practice in modern cloud-native organizations.
@@ -120,4 +140,3 @@ While SRE and DevOps share many similarities, there are key differences:
 - [Google SRE Book](https://sre.google/sre-book/table-of-contents/)
 - [Google SRE Workbook](https://sre.google/workbook/table-of-contents/)
 - [Building Secure and Reliable Systems](https://sre.google/books/building-secure-reliable-systems/)
-- [The Site Reliability Workbook](https://sre.google/workbook/table-of-contents/)
