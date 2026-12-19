@@ -1,0 +1,5 @@
+bucket_name = "REPLACE-with-a-globally-unique-name"
+
+# Leave empty until you have confirmed the role ARNs. A wrong value locks everyone out,
+# including administrators, until the account root user removes the bucket policy.
+allowed_principal_arns = []

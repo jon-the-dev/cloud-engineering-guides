@@ -1,0 +1,6 @@
+# Used with: tflint --config tflint.aws.hcl --init, then tflint --config tflint.aws.hcl --recursive
+plugin "aws" {
+  enabled = true
+  version = "0.50.0"
+  source  = "github.com/terraform-linters/tflint-ruleset-aws"
+}
