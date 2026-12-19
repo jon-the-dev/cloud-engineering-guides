@@ -15,7 +15,7 @@ Work through these in order. Each stage assumes the one before it.
 
 ## The running example
 
-Most labs build on one small project: a static website served from S3 through CloudFront. It costs close to nothing to run, and it's enough to practice remote state, modules, multiple environments and a deployment pipeline. The site content lives in [`labs/site`](https://github.com/jon-the-dev/cloud-engineering-guides/tree/main/labs/site).
+Most labs build on one small project: a static website served from S3 through CloudFront. It costs close to nothing to run, and it's enough to practice remote state, modules, multiple environments and a deployment pipeline. The site content lives in [`labs/website`](https://github.com/jon-the-dev/cloud-engineering-guides/tree/main/labs/website).
 
 ## Reference
 

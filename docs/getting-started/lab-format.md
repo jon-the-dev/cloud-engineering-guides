@@ -8,7 +8,7 @@ The lesson text is a page on this site. The code you run lives in the repo under
 
 ```text
 labs/
-├── site/                         # the static site most labs deploy
+├── website/                      # the static site most labs deploy
 ├── terraform/
 │   └── tf-101-first-apply/       # a finished, working copy of the lab
 └── cicd/
