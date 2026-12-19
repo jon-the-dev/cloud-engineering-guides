@@ -1,0 +1,3481 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+        <meta name="author" content="Jon Price <jon@jonprice.io>">
+      
+      
+        <link rel="canonical" href="https://jon-the-dev.github.io/cloud-engineering-guides/devops/pkr-201-ami-lifecycle/">
+      
+      
+        <link rel="prev" href="../pkr-104-multi-cloud/">
+      
+      
+        <link rel="next" href="../ConfigMgmt/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>PKR-201: AMI lifecycle on AWS - Cloud Engineering Labs</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="green" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#pkr-201-ami-lifecycle-on-aws" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Cloud Engineering Labs" class="md-header__button md-logo" aria-label="Cloud Engineering Labs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Cloud Engineering Labs
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              PKR-201: AMI lifecycle on AWS
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jon-the-dev/cloud-engineering-guides" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jon-the-dev/cloud-engineering-guides
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/prerequisites/" class="md-tabs__link">
+          
+  
+  
+  Start here
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../terraform/" class="md-tabs__link">
+          
+  
+  
+  Terraform
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../AWS/" class="md-tabs__link">
+          
+  
+  
+  AWS
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Azure/" class="md-tabs__link">
+          
+  
+  
+  Azure
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../DevOps/" class="md-tabs__link">
+          
+  
+  
+  DevOps
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Containers/" class="md-tabs__link">
+          
+  
+  
+  Containers
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../SRE/" class="md-tabs__link">
+          
+  
+  
+  SRE
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Resources/" class="md-tabs__link">
+          
+  
+  
+  Resources
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Cloud Engineering Labs" class="md-nav__button md-logo" aria-label="Cloud Engineering Labs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Cloud Engineering Labs
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jon-the-dev/cloud-engineering-guides" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jon-the-dev/cloud-engineering-guides
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/prerequisites/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prerequisites
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/lab-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How labs work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terraform
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Terraform
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terraform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-101-first-apply/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-101: First apply
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-102-providers-versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-102: Providers and version pinning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-103-variables-outputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-103: Variables, outputs and locals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-104-remote-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-104: Remote state
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-105-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-105: Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-201-environments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-201: Environments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-202-tagging-naming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-202: Tagging and naming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-203-testing-scanning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-203: Testing and scanning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-204-refactoring-drift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-204: Refactoring and drift
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-205-secrets-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-205: Secrets and state
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    AWS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS track
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-101-account-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-101: Account setup and guardrails
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-102-iam-roles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-102: IAM roles and least privilege
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-103-vpc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-103: VPC networking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-104-compute-user-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-104: Compute with user data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-105-secrets-config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-105: Secrets and configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-106-dns-tls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-106: DNS and TLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/AWS100/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS 100 practice tickets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/AWS200/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS 200 practice tickets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Azure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Azure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Azure/Azure100/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure 100 Labs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Azure/Azure200/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure 200 Labs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Azure/AzureMonitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure Monitoring
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DevOps
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    DevOps
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DevOps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DevOps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CICD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CI/CD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cicd/cicd-101-first-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-101: First pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cicd/cicd-102-oidc-to-aws/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-102: OIDC to AWS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cicd/cicd-103-plan-apply/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-103: Plan on PR, apply on merge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cicd/cicd-104-environment-promotion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-104: Environment promotion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cicd/cicd-105-releases-rollback/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-105: Releases and rollback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CICDplatforms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CI/CD Platforms
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Immutable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Immutable infrastructure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Packer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-101: Bake an AMI with Packer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pkr-102-azure-image/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-102: Bake an Azure image with Packer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pkr-103-gcp-image/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-103: Bake a Google Cloud image with Packer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pkr-104-multi-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-104: One template, three clouds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-201: AMI lifecycle on AWS
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-201: AMI lifecycle on AWS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objectives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prerequisites
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cost
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Steps
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Steps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-extend-the-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Extend the template
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-validate-and-see-what-sharing-requires" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Validate, and see what sharing requires
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-publish-the-ami-id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Publish the AMI ID
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-resolve-the-ami-as-a-consumer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Resolve the AMI as a consumer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-build-again-then-prune" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Build again, then prune
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cleanup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#going-further" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Going further
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ConfigMgmt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config Mgmt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Databases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Databases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Containers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Containers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Containers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Containers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../containers/ctr-101-build-and-run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CTR-101: Build and run an image
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../containers/ctr-102-scan-and-ship/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CTR-102: Scan and ship
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../containers/ctr-103-ecs-fargate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CTR-103: Run on ECS Fargate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../containers/kube-labs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kubernetes: where to go next
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SRE
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    SRE
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../SRE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Site Reliability Engineering (SRE)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/ops-101-dashboard-alarm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OPS-101: Dashboard and alarm as code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/ops-102-runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OPS-102: Write a runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/ops-103-game-day/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OPS-103: Game day
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/slo-error-budgets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SLOs and Error Budgets - Tips &amp; Tricks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/monitoring-alerting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monitoring and Alerting Best Practices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/incident-response/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Incident Response - Tips &amp; Tricks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/toil-automation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Toil Reduction and Automation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/oncall-practices/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Call Best Practices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resources
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Resources
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Resources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Patterns/Serverless/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Serverless
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objectives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prerequisites
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cost
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Steps
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Steps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-extend-the-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Extend the template
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-validate-and-see-what-sharing-requires" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Validate, and see what sharing requires
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-publish-the-ami-id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Publish the AMI ID
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-resolve-the-ami-as-a-consumer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Resolve the AMI as a consumer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-build-again-then-prune" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Build again, then prune
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cleanup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#going-further" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Going further
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="pkr-201-ami-lifecycle-on-aws">PKR-201: AMI lifecycle on AWS<a class="headerlink" href="#pkr-201-ami-lifecycle-on-aws" title="Permanent link">&para;</a></h1>
+<p>PKR-101 got one AMI built. Once a pipeline builds an AMI on every change, three new problems show up: nothing knows which AMI is the current one, old images stay launchable forever, and every build leaves a snapshot that bills until someone deletes it. In this lab you extend the PKR-101 template so the AMI is encrypted, copied to a second region and flagged for deprecation, then you publish its ID where other tools can find it and write the script that retires old builds.</p>
+<h2 id="objectives">Objectives<a class="headerlink" href="#objectives" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Encrypt an AMI's snapshot, and explain when the default key isn't enough</li>
+<li>Copy an AMI to a second region as part of the build</li>
+<li>Set a deprecation date at build time</li>
+<li>Write the AMI IDs to a manifest and publish them to SSM Parameter Store</li>
+<li>Resolve the current AMI from a launch template or Terraform without hard-coding an ID</li>
+<li>Keep the newest N AMIs and delete the rest, snapshots included</li>
+</ul>
+<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../Packer/">PKR-101: Bake an AMI with Packer</a>, including its tools: Packer 1.11 or newer, the Session Manager plugin, and a default VPC in us-east-1</li>
+<li><a href="https://jqlang.org/"><code>jq</code></a> (<code>jq --version</code>)</li>
+<li>Code: <a href="https://github.com/jon-the-dev/cloud-engineering-guides/tree/main/labs/packer/pkr-201-ami-lifecycle"><code>labs/packer/pkr-201-ami-lifecycle</code></a></li>
+</ul>
+<p>On top of what PKR-101 needed, your role must be able to copy images between regions, set image deprecation, and write and delete SSM parameters. An administrator role in a sandbox account covers it.</p>
+<h2 id="cost">Cost<a class="headerlink" href="#cost" title="Permanent link">&para;</a></h2>
+<p>Under $0.10 if you clean up the same day. You run two builds, each a <code>t3.micro</code> for six to seven minutes, plus a small inter-region data transfer charge for each copy to us-west-2.</p>
+<p>The part that keeps billing is snapshots. Standard EBS snapshot storage is $0.05 per GB-month in both us-east-1 and us-west-2, and the copy in the second region is a separate snapshot with its own bill. One build of this lab's 8 GB image costs up to $0.40 a month per region, so up to $0.80 a month across the two. The lab builds twice, which makes $1.60 a month if you walk away without cleaning up. A pipeline that builds daily and never prunes is carrying 60 snapshots and up to $24 a month after the first month, and that number only goes up.</p>
+<p>Nothing else here has a standing charge. Standard-tier SSM parameters are free, and the AWS managed <code>aws/ebs</code> key has no monthly fee. The lab doesn't create a customer managed KMS key, because each one costs $1 a month.</p>
+<h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
+<h3 id="1-extend-the-template">1. Extend the template<a class="headerlink" href="#1-extend-the-template" title="Permanent link">&para;</a></h3>
+<p>Copy your PKR-101 directory, or start a new one, and replace <code>web.pkr.hcl</code> with this:</p>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>ami-lifecycle
+<span class="nb">cd</span><span class="w"> </span>ami-lifecycle
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="nb">packer</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">required_version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&gt;= 1.11"</span>
+
+<span class="w">  </span><span class="nb">required_plugins</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nb">amazon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="na">source</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"github.com/hashicorp/amazon"</span>
+<span class="w">      </span><span class="na">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"~&gt; 1.8"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kr">variable</span><span class="w"> </span><span class="nv">"region"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">type</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">  </span><span class="na">default</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"us-east-1"</span>
+<span class="p">}</span>
+
+<span class="kr">variable</span><span class="w"> </span><span class="nv">"copy_regions"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">type</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="nf">list</span><span class="p">(</span><span class="kt">string</span><span class="p">)</span>
+<span class="w">  </span><span class="na">default</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"us-west-2"</span><span class="p">]</span>
+<span class="p">}</span>
+
+<span class="kr">variable</span><span class="w"> </span><span class="nv">"instance_type"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">type</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">  </span><span class="na">default</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"t3.micro"</span>
+<span class="p">}</span>
+
+<span class="kr">variable</span><span class="w"> </span><span class="nv">"share_account_ids"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">type</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="nf">list</span><span class="p">(</span><span class="kt">string</span><span class="p">)</span>
+<span class="w">  </span><span class="na">default</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span>
+<span class="p">}</span>
+
+<span class="nb">locals</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">timestamp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">formatdate</span><span class="p">(</span><span class="s2">"YYYYMMDD-hhmmss"</span><span class="p">,</span><span class="w"> </span><span class="nf">timestamp</span><span class="p">())</span>
+
+<span class="c1">  # 720 hours is 30 days.</span>
+<span class="w">  </span><span class="na">deprecate_at</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">timeadd</span><span class="p">(</span><span class="nf">timestamp</span><span class="p">(),</span><span class="w"> </span><span class="s2">"720h"</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="err">source</span><span class="w"> </span><span class="s2">"amazon-ebs" "web"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">region</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="nv">var.region</span>
+<span class="w">  </span><span class="na">instance_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.instance_type</span>
+<span class="w">  </span><span class="na">ami_name</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"pkr-201-nginx-${local.timestamp}"</span>
+
+<span class="c1">  # Encrypt the snapshot with the account's default aws/ebs key.</span>
+<span class="w">  </span><span class="na">encrypt_boot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+
+<span class="c1">  # Copy the finished AMI to these regions. Each copy gets its own AMI ID.</span>
+<span class="w">  </span><span class="na">ami_regions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.copy_regions</span>
+
+<span class="c1">  # Accounts allowed to launch the AMI. Empty means private.</span>
+<span class="w">  </span><span class="na">ami_users</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.share_account_ids</span>
+
+<span class="c1">  # Flag the AMI as deprecated 30 days after the build.</span>
+<span class="w">  </span><span class="na">deprecate_at</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">local.deprecate_at</span>
+
+<span class="w">  </span><span class="nb">source_ami_filter</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nb">filters</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="na">name</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="s2">"al2023-ami-2023.*-x86_64"</span>
+<span class="w">      </span><span class="na">architecture</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"x86_64"</span>
+<span class="w">      </span><span class="na">root-device-type</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s2">"ebs"</span>
+<span class="w">      </span><span class="na">virtualization-type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"hvm"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="na">owners</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"amazon"</span><span class="p">]</span>
+<span class="w">    </span><span class="na">most_recent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="c1">  # Connect through SSM Session Manager. Packer opens no inbound port.</span>
+<span class="w">  </span><span class="na">ssh_username</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"ec2-user"</span>
+<span class="w">  </span><span class="na">ssh_interface</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"session_manager"</span>
+
+<span class="w">  </span><span class="nb">temporary_iam_instance_profile_policy_document</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">Version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"2012-10-17"</span>
+<span class="w">    </span><span class="nb">Statement</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="na">Effect</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Allow"</span>
+<span class="w">      </span><span class="na">Action</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="s2">"ssm:UpdateInstanceInformation"</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"ssmmessages:CreateControlChannel"</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"ssmmessages:CreateDataChannel"</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"ssmmessages:OpenControlChannel"</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"ssmmessages:OpenDataChannel"</span><span class="p">,</span>
+<span class="w">      </span><span class="p">]</span>
+<span class="w">      </span><span class="na">Resource</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"*"</span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="c1">  # The build instance needs a route out to reach SSM and the package repos.</span>
+<span class="w">  </span><span class="na">associate_public_ip_address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+
+<span class="w">  </span><span class="nb">metadata_options</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">http_endpoint</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"enabled"</span>
+<span class="w">    </span><span class="na">http_tokens</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"required"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="na">imds_support</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"v2.0"</span>
+
+<span class="w">  </span><span class="nb">tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">Name</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"pkr-201-nginx"</span>
+<span class="w">    </span><span class="na">Project</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"cloud-engineering-labs"</span>
+<span class="w">    </span><span class="na">Environment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"dev"</span>
+<span class="w">    </span><span class="na">Lab</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="s2">"pkr-201"</span>
+<span class="w">    </span><span class="na">BaseAMI</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"{{ .SourceAMI }}"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nb">snapshot_tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">Name</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"pkr-201-nginx"</span>
+<span class="w">    </span><span class="na">Project</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"cloud-engineering-labs"</span>
+<span class="w">    </span><span class="na">Environment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"dev"</span>
+<span class="w">    </span><span class="na">Lab</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="s2">"pkr-201"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nb">run_tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">Name</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"pkr-201-packer-build"</span>
+<span class="w">    </span><span class="na">Project</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"cloud-engineering-labs"</span>
+<span class="w">    </span><span class="na">Environment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"dev"</span>
+<span class="w">    </span><span class="na">Lab</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="s2">"pkr-201"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="nb">build</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">sources</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"source.amazon-ebs.web"</span><span class="p">]</span>
+
+<span class="w">  </span><span class="kr">provisioner</span><span class="w"> </span><span class="nv">"shell"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">inline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="s2">"sudo dnf install -y nginx"</span><span class="p">,</span>
+<span class="w">      </span><span class="s2">"sudo systemctl enable nginx"</span><span class="p">,</span>
+<span class="w">      </span><span class="s2">"echo '&lt;h1&gt;Baked by Packer&lt;/h1&gt;' | sudo tee /usr/share/nginx/html/index.html"</span><span class="p">,</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="c1">  # Smoke test. If nginx doesn't serve the page, the build fails and no AMI is made.</span>
+<span class="w">  </span><span class="kr">provisioner</span><span class="w"> </span><span class="nv">"shell"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">inline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="s2">"sudo systemctl start nginx"</span><span class="p">,</span>
+<span class="w">      </span><span class="s2">"curl --fail --silent http://localhost/ | grep 'Baked by Packer'"</span><span class="p">,</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="c1">  # Record the AMI ID for every region in a file the publish script reads.</span>
+<span class="w">  </span><span class="err">post-processor</span><span class="w"> </span><span class="s2">"manifest"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">output</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"manifest.json"</span>
+<span class="w">    </span><span class="na">strip_path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Everything from <code>source_ami_filter</code> down to the smoke test is unchanged from PKR-101 apart from the <code>pkr-201</code> names and tags. Five things are new.</p>
+<p><code>encrypt_boot = true</code> encrypts the AMI's snapshot. The Amazon Linux base image is unencrypted, and without this setting Packer keeps whatever the source had. With it, Packer builds a temporary unencrypted AMI, makes an encrypted copy, then deregisters the temporary one and deletes its snapshot. No <code>kms_key_id</code> is set, so the copy uses the account's default EBS key, the AWS managed key with the alias <code>aws/ebs</code>. If your account already has "always encrypt new EBS volumes" turned on, the image is encrypted whether you set this or not.</p>
+<p><code>ami_regions</code> copies the finished AMI to each region in the list. The copy in us-west-2 is a different AMI with a different ID, backed by its own snapshot stored in us-west-2. Tags, snapshot tags and the deprecation date are applied in every region. The copy is encrypted with us-west-2's own default <code>aws/ebs</code> key, because KMS keys don't cross regions.</p>
+<p><code>deprecate_at</code> takes a UTC timestamp in the form <code>YYYY-MM-DDTHH:MM:SSZ</code>. The template computes one with <code>timeadd(timestamp(), "720h")</code>, 30 days after the build starts. Deprecation is a flag. After that time the AMI still exists and anything that names its ID can still launch it, but it stops appearing in <code>describe-images</code> results for accounts other than the owner, and the console marks it as deprecated. It tells people to stop picking the image. It deletes nothing, which is what step 6 is for.</p>
+<p><code>ami_users</code> lists the account IDs allowed to launch the AMI. The default here is an empty list, so the AMI stays private. Step 2 shows why you can't just fill it in.</p>
+<p>The <code>manifest</code> post-processor writes a JSON file after a successful build. Until now the only record of the AMI ID was the last lines of Packer's terminal output. Add the file to <code>.gitignore</code>, because it changes on every build:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span><span class="s2">"manifest.json"</span><span class="w"> </span>&gt;<span class="w"> </span>.gitignore
+</code></pre></div>
+<h3 id="2-validate-and-see-what-sharing-requires">2. Validate, and see what sharing requires<a class="headerlink" href="#2-validate-and-see-what-sharing-requires" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>packer<span class="w"> </span>init<span class="w"> </span>.
+packer<span class="w"> </span>fmt<span class="w"> </span>.
+packer<span class="w"> </span>validate<span class="w"> </span>.
+</code></pre></div>
+<p><code>init</code> prints nothing if the Amazon plugin is already installed from PKR-101. <code>validate</code> should print <code>The configuration is valid.</code></p>
+<p>Now ask for the AMI to be shared with another account. The account ID here is a placeholder and nothing is built:</p>
+<div class="highlight"><pre><span></span><code>packer<span class="w"> </span>validate<span class="w"> </span>-var<span class="w"> </span><span class="s1">'share_account_ids=["111122223333"]'</span><span class="w"> </span>.
+</code></pre></div>
+<p>Validation fails with <code>Cannot share AMI encrypted with default KMS key</code>. The other account would need to decrypt the snapshot to launch from it, and an AWS managed key like <code>aws/ebs</code> can't be used from outside the account that owns it. You have two ways out. Leave the image unencrypted, which most security baselines rule out. Or encrypt with a customer managed key (CMK) whose key policy lets the other account use it.</p>
+<p>The CMK version of the template adds a key for the build region and one for each copy region:</p>
+<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="na">encrypt_boot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+<span class="w">  </span><span class="na">kms_key_id</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"alias/golden-ami"</span>
+<span class="w">  </span><span class="nb">region_kms_key_ids</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="s2">"us-west-2"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"alias/golden-ami"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="na">ami_users</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"111122223333"</span><span class="p">]</span>
+</code></pre></div>
+<p><code>kms_key_id</code> applies only to the build region. Each region in <code>ami_regions</code> needs its own entry in <code>region_kms_key_ids</code>, naming a key that exists in that region. The key policy on each one has to grant the other account <code>kms:DescribeKey</code>, <code>kms:Decrypt</code>, <code>kms:ReEncrypt*</code>, <code>kms:GenerateDataKey*</code> and <code>kms:CreateGrant</code>.</p>
+<p><code>ami_org_arns</code> does the same job as <code>ami_users</code> for a whole AWS Organization. It takes ARNs in the form <code>arn:aws:organizations::111122223333:organization/o-abc123</code>, so new accounts in the organization can launch the image without anyone editing a list. <code>ami_ou_arns</code> narrows that to an organizational unit. The same CMK rule applies to both.</p>
+<p>This lab stops at validation, because a CMK costs $1 a month. If you have a second account and CMKs you already pay for in both regions, add those lines with your own key aliases and account ID, and the build in the next step shares the AMI as it's created.</p>
+<h3 id="3-build">3. Build<a class="headerlink" href="#3-build" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>packer<span class="w"> </span>build<span class="w"> </span>.
+</code></pre></div>
+<p>This build does more than PKR-101's. After the provisioners finish, Packer creates the temporary AMI, then makes the encrypted copy in us-east-1 and the copy to us-west-2 at the same time. For an image this small each copy takes a minute or two, and bigger images take longer. Plan on six to seven minutes a build.</p>
+<p>The lines to look for after the smoke test are <code>Copying/Encrypting AMI (ami-...) to other regions...</code> followed by a <code>Copying to:</code> line for each region, the build region included, then <code>Enabling deprecation on AMI (ami-...) in region "..."</code> once per region, the tagging of each AMI and snapshot, and <code>Deregistering the AMI and deleting unencrypted temporary AMIs and snapshots</code>.</p>
+<p>The last lines name one AMI per region:</p>
+<div class="highlight"><pre><span></span><code>==&gt; Builds finished. The artifacts of successful builds are:
+--&gt; amazon-ebs.web: AMIs were created:
+us-east-1: ami-0123456789abcdef0
+us-west-2: ami-0fedcba9876543210
+</code></pre></div>
+<p>Your IDs will be different. Because the manifest post-processor passes the artifact through, you see this block twice. Now read the manifest:</p>
+<div class="highlight"><pre><span></span><code>jq<span class="w"> </span>.<span class="w"> </span>manifest.json
+</code></pre></div>
+<p>It has this shape:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"builds"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"web"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"builder_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"amazon-ebs"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"build_time"</span><span class="p">:</span><span class="w"> </span><span class="mi">1766150000</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"files"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"artifact_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"us-east-1:ami-0123456789abcdef0,us-west-2:ami-0fedcba9876543210"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"packer_run_uuid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5f0c5b1e-0000-0000-0000-000000000000"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"custom_data"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"last_run_uuid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5f0c5b1e-0000-0000-0000-000000000000"</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Two details matter for anything that parses this file. <code>artifact_id</code> is a single string of <code>region:ami-id</code> pairs joined by commas, sorted by region. And <code>builds</code> is a history: each <code>packer build</code> appends an entry instead of replacing the file, so the current build is the one whose <code>packer_run_uuid</code> matches <code>last_run_uuid</code>.</p>
+<h3 id="4-publish-the-ami-id">4. Publish the AMI ID<a class="headerlink" href="#4-publish-the-ami-id" title="Permanent link">&para;</a></h3>
+<p>A manifest on your laptop helps nobody else. Put the ID somewhere every consumer can read it: an SSM parameter with a fixed name. Parameter Store is regional, like AMIs, so each region gets a parameter with the same name holding that region's AMI ID.</p>
+<p>Create <code>publish-ami.sh</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="ch">#!/usr/bin/env bash</span>
+<span class="c1"># Publish the AMI IDs from the latest Packer build to SSM Parameter Store.</span>
+<span class="c1"># Writes one parameter per region, each holding that region's AMI ID.</span>
+<span class="c1">#</span>
+<span class="c1"># Usage: ./publish-ami.sh [manifest-file] [parameter-name]</span>
+<span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
+
+<span class="nv">MANIFEST</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">1</span><span class="k">:-</span><span class="nv">manifest</span><span class="p">.json</span><span class="si">}</span><span class="s2">"</span>
+<span class="nv">PARAMETER</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">2</span><span class="k">:-</span><span class="p">/labs/pkr-201/ami/latest</span><span class="si">}</span><span class="s2">"</span>
+
+<span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span>!<span class="w"> </span>-f<span class="w"> </span><span class="s2">"</span><span class="nv">$MANIFEST</span><span class="s2">"</span><span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"No manifest at </span><span class="nv">$MANIFEST</span><span class="s2">. Run 'packer build .' first."</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span>
+<span class="w">  </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<span class="k">fi</span>
+
+<span class="c1"># The manifest keeps every past build. Take the one from the most recent run.</span>
+<span class="c1"># Its artifact_id looks like "us-east-1:ami-0abc,us-west-2:ami-0def".</span>
+<span class="nv">artifact_id</span><span class="o">=</span><span class="k">$(</span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'</span>
+<span class="s1">  .last_run_uuid as $run</span>
+<span class="s1">  | [.builds[] | select(.packer_run_uuid == $run)]</span>
+<span class="s1">  | last</span>
+<span class="s1">  | .artifact_id // empty</span>
+<span class="s1">'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$MANIFEST</span><span class="s2">"</span><span class="k">)</span>
+
+<span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span>-z<span class="w"> </span><span class="s2">"</span><span class="nv">$artifact_id</span><span class="s2">"</span><span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"No build from the latest run found in </span><span class="nv">$MANIFEST</span><span class="s2">."</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span>
+<span class="w">  </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<span class="k">fi</span>
+
+<span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$artifact_id</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span><span class="s1">','</span><span class="w"> </span><span class="s1">'\n'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="nv">IFS</span><span class="o">=</span>:<span class="w"> </span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>region<span class="w"> </span>ami<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span>!<span class="w"> </span><span class="s2">"</span><span class="nv">$ami</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span>~<span class="w"> </span>^ami-<span class="o">[</span><span class="m">0</span>-9a-f<span class="o">]</span>+$<span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Unexpected artifact entry '</span><span class="nv">$region</span><span class="s2">:</span><span class="nv">$ami</span><span class="s2">' in </span><span class="nv">$MANIFEST</span><span class="s2">."</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span>
+<span class="w">    </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<span class="w">  </span><span class="k">fi</span>
+
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$region</span><span class="s2">: </span><span class="nv">$PARAMETER</span><span class="s2"> = </span><span class="nv">$ami</span><span class="s2">"</span>
+<span class="w">  </span>aws<span class="w"> </span>ssm<span class="w"> </span>put-parameter<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--region<span class="w"> </span><span class="s2">"</span><span class="nv">$region</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--name<span class="w"> </span><span class="s2">"</span><span class="nv">$PARAMETER</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--type<span class="w"> </span>String<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--data-type<span class="w"> </span><span class="s2">"aws:ec2:image"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--value<span class="w"> </span><span class="s2">"</span><span class="nv">$ami</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--overwrite<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--output<span class="w"> </span>text<span class="w"> </span>--query<span class="w"> </span><span class="s1">'Version'</span><span class="w"> </span>&gt;/dev/null
+
+<span class="w">  </span>aws<span class="w"> </span>ssm<span class="w"> </span>add-tags-to-resource<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--region<span class="w"> </span><span class="s2">"</span><span class="nv">$region</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--resource-type<span class="w"> </span>Parameter<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--resource-id<span class="w"> </span><span class="s2">"</span><span class="nv">$PARAMETER</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--tags<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>Project,Value<span class="o">=</span>cloud-engineering-labs<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>Environment,Value<span class="o">=</span>dev<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>Lab,Value<span class="o">=</span>pkr-201
+<span class="k">done</span>
+</code></pre></div>
+<p>The <code>jq</code> filter picks the build from the latest run, and the loop splits <code>artifact_id</code> on commas, then on the colon. <code>--data-type "aws:ec2:image"</code> tells Parameter Store the value is an AMI ID. It checks that the AMI exists before accepting the value, and EC2 requires that data type before a launch template can reference the parameter. <code>--overwrite</code> makes the script safe to run after every build. Tagging is a separate call because <code>put-parameter</code> won't accept <code>--tags</code> and <code>--overwrite</code> together.</p>
+<p>Run it:</p>
+<div class="highlight"><pre><span></span><code>chmod<span class="w"> </span>+x<span class="w"> </span>publish-ami.sh
+./publish-ami.sh
+</code></pre></div>
+<p>You should see one line per region, each with the parameter name and the AMI ID for that region.</p>
+<h3 id="5-resolve-the-ami-as-a-consumer">5. Resolve the AMI as a consumer<a class="headerlink" href="#5-resolve-the-ami-as-a-consumer" title="Permanent link">&para;</a></h3>
+<p>Anything that needs the current image now asks for the parameter by name:</p>
+<div class="highlight"><pre><span></span><code>aws<span class="w"> </span>ssm<span class="w"> </span>get-parameter<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--region<span class="w"> </span>us-east-1<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--name<span class="w"> </span>/labs/pkr-201/ami/latest<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--query<span class="w"> </span><span class="s1">'Parameter.Value'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>text
+</code></pre></div>
+<p>The output is the us-east-1 AMI ID from your build. Run it with <code>--region us-west-2</code> and you get the other one.</p>
+<p>You don't deploy anything in this step. The two snippets below are the forms you'll use in later labs, and they behave differently.</p>
+<p>A launch template can take the parameter in place of an AMI ID:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"ImageId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"resolve:ssm:/labs/pkr-201/ami/latest"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"InstanceType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"t3.micro"</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>EC2 looks up the parameter each time an instance launches. Publish a new AMI and the next instance an Auto Scaling group starts uses it, with no change to the launch template. That's convenient, and it also means a bad image rolls out without a deploy, so the parameter should only be updated by a build that passed its smoke test.</p>
+<p>Terraform can read the same parameter with a data source:</p>
+<div class="highlight"><pre><span></span><code><span class="kr">data</span><span class="w"> </span><span class="nc">"aws_ssm_parameter"</span><span class="w"> </span><span class="nv">"web_ami"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/labs/pkr-201/ami/latest"</span>
+<span class="p">}</span>
+
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"aws_launch_template"</span><span class="w"> </span><span class="nv">"web"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">name_prefix</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"web-"</span>
+<span class="w">  </span><span class="na">image_id</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="nv">data.aws_ssm_parameter.web_ami.insecure_value</span>
+<span class="w">  </span><span class="na">instance_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"t3.micro"</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Here the lookup happens at plan time. A new AMI shows up as a change in the next <code>terraform plan</code>, and nothing moves until someone applies it. <code>insecure_value</code> is the same string as <code>value</code> without the sensitive marking, which would otherwise hide the AMI ID in plan output.</p>
+<h3 id="6-build-again-then-prune">6. Build again, then prune<a class="headerlink" href="#6-build-again-then-prune" title="Permanent link">&para;</a></h3>
+<p>Retention needs more than one AMI to work on. Run the build and publish a second time:</p>
+<div class="highlight"><pre><span></span><code>packer<span class="w"> </span>build<span class="w"> </span>.
+./publish-ami.sh
+</code></pre></div>
+<p>You now have two AMIs in each region, and the parameter points at the newer one. Create <code>prune-amis.sh</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="ch">#!/usr/bin/env bash</span>
+<span class="c1"># Keep the newest N AMIs tagged Lab=pkr-201 in each region. Deregister the</span>
+<span class="c1"># rest and delete their snapshots.</span>
+<span class="c1">#</span>
+<span class="c1"># Prints what it would remove and changes nothing unless you pass --delete.</span>
+<span class="c1">#</span>
+<span class="c1"># Usage: ./prune-amis.sh [--keep N] [--delete]</span>
+<span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
+
+<span class="nv">REGIONS</span><span class="o">=(</span>us-east-1<span class="w"> </span>us-west-2<span class="o">)</span>
+<span class="nv">LAB_TAG</span><span class="o">=</span><span class="s2">"pkr-201"</span>
+<span class="nv">KEEP</span><span class="o">=</span><span class="m">2</span>
+<span class="nv">DELETE</span><span class="o">=</span><span class="nb">false</span>
+
+usage<span class="o">()</span><span class="w"> </span><span class="o">{</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Usage: </span><span class="nv">$0</span><span class="s2"> [--keep N] [--delete]"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span>
+<span class="w">  </span><span class="nb">exit</span><span class="w"> </span><span class="m">2</span>
+<span class="o">}</span>
+
+<span class="k">while</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="nv">$#</span><span class="w"> </span>-gt<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="k">case</span><span class="w"> </span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="w"> </span><span class="k">in</span>
+<span class="w">    </span>--keep<span class="o">)</span>
+<span class="w">      </span><span class="o">[[</span><span class="w"> </span><span class="nv">$#</span><span class="w"> </span>-ge<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>usage
+<span class="w">      </span><span class="nv">KEEP</span><span class="o">=</span><span class="s2">"</span><span class="nv">$2</span><span class="s2">"</span>
+<span class="w">      </span><span class="nb">shift</span><span class="w"> </span><span class="m">2</span>
+<span class="w">      </span><span class="p">;;</span>
+<span class="w">    </span>--delete<span class="o">)</span>
+<span class="w">      </span><span class="nv">DELETE</span><span class="o">=</span><span class="nb">true</span>
+<span class="w">      </span><span class="nb">shift</span>
+<span class="w">      </span><span class="p">;;</span>
+<span class="w">    </span>*<span class="o">)</span>
+<span class="w">      </span>usage
+<span class="w">      </span><span class="p">;;</span>
+<span class="w">  </span><span class="k">esac</span>
+<span class="k">done</span>
+
+<span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span>!<span class="w"> </span><span class="s2">"</span><span class="nv">$KEEP</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span>~<span class="w"> </span>^<span class="o">[</span><span class="m">0</span>-9<span class="o">]</span>+$<span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"--keep takes a whole number, got '</span><span class="nv">$KEEP</span><span class="s2">'."</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span>
+<span class="w">  </span><span class="nb">exit</span><span class="w"> </span><span class="m">2</span>
+<span class="k">fi</span>
+
+<span class="k">for</span><span class="w"> </span>region<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">REGIONS</span><span class="p">[@]</span><span class="si">}</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="nv">images</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>ec2<span class="w"> </span>describe-images<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--region<span class="w"> </span><span class="s2">"</span><span class="nv">$region</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--owners<span class="w"> </span>self<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--filters<span class="w"> </span><span class="s2">"Name=tag:Lab,Values=</span><span class="nv">$LAB_TAG</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--output<span class="w"> </span>json<span class="k">)</span>
+
+<span class="w">  </span><span class="c1"># Newest first. Everything after the first $KEEP rows is expired.</span>
+<span class="w">  </span><span class="c1"># Each row: AMI ID, creation date, comma-separated snapshot IDs.</span>
+<span class="w">  </span><span class="nv">expired</span><span class="o">=</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$images</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span>--argjson<span class="w"> </span>keep<span class="w"> </span><span class="s2">"</span><span class="nv">$KEEP</span><span class="s2">"</span><span class="w"> </span><span class="s1">'</span>
+<span class="s1">    .Images</span>
+<span class="s1">    | sort_by(.CreationDate)</span>
+<span class="s1">    | reverse</span>
+<span class="s1">    | .[$keep:][]</span>
+<span class="s1">    | [</span>
+<span class="s1">        .ImageId,</span>
+<span class="s1">        .CreationDate,</span>
+<span class="s1">        ([.BlockDeviceMappings[]?.Ebs.SnapshotId // empty] | join(","))</span>
+<span class="s1">      ]</span>
+<span class="s1">    | @tsv</span>
+<span class="s1">  '</span><span class="k">)</span>
+
+<span class="w">  </span><span class="nv">total</span><span class="o">=</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$images</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.Images | length'</span><span class="k">)</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$region</span><span class="s2">: </span><span class="nv">$total</span><span class="s2"> AMIs tagged Lab=</span><span class="nv">$LAB_TAG</span><span class="s2">, keeping the newest </span><span class="nv">$KEEP</span><span class="s2">"</span>
+
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span>-z<span class="w"> </span><span class="s2">"</span><span class="nv">$expired</span><span class="s2">"</span><span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<span class="w">    </span><span class="k">continue</span>
+<span class="w">  </span><span class="k">fi</span>
+
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="nv">IFS</span><span class="o">=</span><span class="s1">$'\t'</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>ami<span class="w"> </span>created<span class="w"> </span>snapshots<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$DELETE</span><span class="s2">"</span><span class="w"> </span>!<span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<span class="w">      </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"  would deregister </span><span class="nv">$ami</span><span class="s2"> (</span><span class="nv">$created</span><span class="s2">) and delete </span><span class="si">${</span><span class="nv">snapshots</span><span class="k">:-</span><span class="nv">no</span><span class="p"> snapshots</span><span class="si">}</span><span class="s2">"</span>
+<span class="w">      </span><span class="k">continue</span>
+<span class="w">    </span><span class="k">fi</span>
+
+<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"  deregistering </span><span class="nv">$ami</span><span class="s2"> (</span><span class="nv">$created</span><span class="s2">)"</span>
+<span class="w">    </span>aws<span class="w"> </span>ec2<span class="w"> </span>deregister-image<span class="w"> </span>--region<span class="w"> </span><span class="s2">"</span><span class="nv">$region</span><span class="s2">"</span><span class="w"> </span>--image-id<span class="w"> </span><span class="s2">"</span><span class="nv">$ami</span><span class="s2">"</span><span class="w"> </span>&gt;/dev/null
+
+<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$snapshots</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span><span class="s1">','</span><span class="w"> </span><span class="s1">'\n'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>snapshot<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">      </span><span class="o">[[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$snapshot</span><span class="s2">"</span><span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">continue</span>
+<span class="w">      </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"  deleting </span><span class="nv">$snapshot</span><span class="s2">"</span>
+<span class="w">      </span>aws<span class="w"> </span>ec2<span class="w"> </span>delete-snapshot<span class="w"> </span>--region<span class="w"> </span><span class="s2">"</span><span class="nv">$region</span><span class="s2">"</span><span class="w"> </span>--snapshot-id<span class="w"> </span><span class="s2">"</span><span class="nv">$snapshot</span><span class="s2">"</span>
+<span class="w">    </span><span class="k">done</span>
+<span class="w">  </span><span class="k">done</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="s2">"</span><span class="nv">$expired</span><span class="s2">"</span>
+<span class="k">done</span>
+
+<span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$DELETE</span><span class="s2">"</span><span class="w"> </span>!<span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Dry run. Nothing was changed. Run again with --delete to remove the AMIs listed."</span>
+<span class="k">fi</span>
+</code></pre></div>
+<p>For each region the script lists your AMIs tagged <code>Lab=pkr-201</code>, sorts them newest first by <code>CreationDate</code>, skips the first N and treats the rest as expired. It reads the snapshot IDs from the AMI's block device mappings before deregistering, because once the AMI is gone nothing links it to its snapshots. The tag filter and <code>--owners self</code> are the safety boundary: the script can't touch an image it didn't find by this lab's tag in your own account.</p>
+<p>Without <code>--delete</code> it only prints. Start there:</p>
+<div class="highlight"><pre><span></span><code>chmod<span class="w"> </span>+x<span class="w"> </span>prune-amis.sh
+./prune-amis.sh<span class="w"> </span>--keep<span class="w"> </span><span class="m">1</span>
+</code></pre></div>
+<p>You should see, for each region, a count of 2 AMIs and one "would deregister" line naming the older AMI and its snapshot, then a closing line saying nothing was changed. Check that the AMI it names is not the one from step 5. Then do it for real:</p>
+<div class="highlight"><pre><span></span><code>./prune-amis.sh<span class="w"> </span>--keep<span class="w"> </span><span class="m">1</span><span class="w"> </span>--delete
+</code></pre></div>
+<p>Each region prints one "deregistering" line and one "deleting" line. Run the dry run again and it reports 1 AMI per region with nothing to remove.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>Describe the images in both regions:</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span>region<span class="w"> </span><span class="k">in</span><span class="w"> </span>us-east-1<span class="w"> </span>us-west-2<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span>aws<span class="w"> </span>ec2<span class="w"> </span>describe-images<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--region<span class="w"> </span><span class="s2">"</span><span class="nv">$region</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--owners<span class="w"> </span>self<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--filters<span class="w"> </span><span class="s2">"Name=tag:Lab,Values=pkr-201"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--query<span class="w"> </span><span class="s1">'Images[].{id:ImageId,name:Name,state:State,encrypted:BlockDeviceMappings[0].Ebs.Encrypted,deprecates:DeprecationTime}'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--output<span class="w"> </span>table
+<span class="k">done</span>
+</code></pre></div>
+<p>You should see one table per region, each holding a single image. With one image per call the AWS CLI prints the table vertically, one line per field, instead of a row under column headers. The two images have the same name and different AMI IDs, state <code>available</code>, <code>True</code> for encrypted, and a deprecation time 30 days after your second build.</p>
+<p>Confirm which key encrypted the snapshots:</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span>region<span class="w"> </span><span class="k">in</span><span class="w"> </span>us-east-1<span class="w"> </span>us-west-2<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span>aws<span class="w"> </span>ec2<span class="w"> </span>describe-snapshots<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--region<span class="w"> </span><span class="s2">"</span><span class="nv">$region</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--owner-ids<span class="w"> </span>self<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--filters<span class="w"> </span><span class="s2">"Name=tag:Lab,Values=pkr-201"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--query<span class="w"> </span><span class="s1">'Snapshots[].{id:SnapshotId,encrypted:Encrypted,key:KmsKeyId}'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--output<span class="w"> </span>table
+<span class="k">done</span>
+</code></pre></div>
+<p>One snapshot per region, encrypted, each with a KMS key ARN in its own region. The two ARNs differ because each region has its own <code>aws/ebs</code> key.</p>
+<p>Read the parameter in both regions and compare it with the image tables:</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span>region<span class="w"> </span><span class="k">in</span><span class="w"> </span>us-east-1<span class="w"> </span>us-west-2<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span>aws<span class="w"> </span>ssm<span class="w"> </span>get-parameter<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--region<span class="w"> </span><span class="s2">"</span><span class="nv">$region</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--name<span class="w"> </span>/labs/pkr-201/ami/latest<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--query<span class="w"> </span><span class="s1">'Parameter.{value:Value,type:DataType,version:Version}'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--output<span class="w"> </span>table
+<span class="k">done</span>
+</code></pre></div>
+<p>Each value should match that region's AMI ID, the type should be <code>aws:ec2:image</code>, and the version should be 2, one for each time you published.</p>
+<h2 id="cleanup">Cleanup<a class="headerlink" href="#cleanup" title="Permanent link">&para;</a></h2>
+<p>Remove every AMI and snapshot the lab made. <code>--keep 0</code> expires everything, so read the dry run first:</p>
+<div class="highlight"><pre><span></span><code>./prune-amis.sh<span class="w"> </span>--keep<span class="w"> </span><span class="m">0</span>
+./prune-amis.sh<span class="w"> </span>--keep<span class="w"> </span><span class="m">0</span><span class="w"> </span>--delete
+</code></pre></div>
+<p>Delete the parameter in both regions and the local manifest:</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span>region<span class="w"> </span><span class="k">in</span><span class="w"> </span>us-east-1<span class="w"> </span>us-west-2<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span>aws<span class="w"> </span>ssm<span class="w"> </span>delete-parameter<span class="w"> </span>--region<span class="w"> </span><span class="s2">"</span><span class="nv">$region</span><span class="s2">"</span><span class="w"> </span>--name<span class="w"> </span>/labs/pkr-201/ami/latest
+<span class="k">done</span>
+
+rm<span class="w"> </span>-f<span class="w"> </span>manifest.json
+</code></pre></div>
+<p>Prove it's all gone:</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span>region<span class="w"> </span><span class="k">in</span><span class="w"> </span>us-east-1<span class="w"> </span>us-west-2<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$region</span><span class="s2">"</span>
+<span class="w">  </span>aws<span class="w"> </span>ec2<span class="w"> </span>describe-images<span class="w"> </span>--region<span class="w"> </span><span class="s2">"</span><span class="nv">$region</span><span class="s2">"</span><span class="w"> </span>--owners<span class="w"> </span>self<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--filters<span class="w"> </span><span class="s2">"Name=tag:Lab,Values=pkr-201"</span><span class="w"> </span>--query<span class="w"> </span><span class="s1">'Images[].ImageId'</span>
+
+<span class="w">  </span>aws<span class="w"> </span>ec2<span class="w"> </span>describe-snapshots<span class="w"> </span>--region<span class="w"> </span><span class="s2">"</span><span class="nv">$region</span><span class="s2">"</span><span class="w"> </span>--owner-ids<span class="w"> </span>self<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--filters<span class="w"> </span><span class="s2">"Name=tag:Lab,Values=pkr-201"</span><span class="w"> </span>--query<span class="w"> </span><span class="s1">'Snapshots[].SnapshotId'</span>
+
+<span class="w">  </span>aws<span class="w"> </span>ssm<span class="w"> </span>describe-parameters<span class="w"> </span>--region<span class="w"> </span><span class="s2">"</span><span class="nv">$region</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--parameter-filters<span class="w"> </span><span class="s2">"Key=Name,Values=/labs/pkr-201/ami/latest"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--query<span class="w"> </span><span class="s1">'Parameters[].Name'</span>
+<span class="k">done</span>
+</code></pre></div>
+<p>Every command should print an empty list, six in total.</p>
+<p>If a build was interrupted during the copy stage, Packer may have left the temporary unencrypted AMI behind in us-east-1. It has a random seven-character name and carries the build's <code>run_tags</code>, including <code>Lab=pkr-201</code>, so the prune command above removes it and the checks would have listed it. Check for a leftover build instance and <code>packer-</code> IAM role the same way PKR-101's cleanup describes.</p>
+<h2 id="going-further">Going further<a class="headerlink" href="#going-further" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Make the prune script refuse to delete an AMI that's still in use: the one the SSM parameter points to, and any that a running instance or a launch template version references.</li>
+<li>Run the build, publish and prune steps from a pipeline with OIDC credentials, so the parameter is only ever written by a build that passed. The CICD track covers the credentials.</li>
+<li>Keep the previous AMI ID in a second parameter such as <code>/labs/pkr-201/ami/previous</code> so a rollback is one <code>put-parameter</code> call.</li>
+<li>Replace the fixed 30 days with a variable, and decide how the deprecation window should relate to your retention count. What happens if AMIs are pruned before they're deprecated, or deprecated long before they're pruned?</li>
+<li>Add <code>deregistration_protection</code> to the template and see what the prune script does when it meets a protected AMI.</li>
+<li>Read about <a href="https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lifecycle.html">Amazon Data Lifecycle Manager</a> and EC2 Image Builder lifecycle policies, and compare what they'd give you against the script you just wrote.</li>
+<li>If your organization uses a CMK for EBS, write the key policy statement that lets a second account launch from the shared AMI, and work out why <code>kms:CreateGrant</code> is on the list.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
