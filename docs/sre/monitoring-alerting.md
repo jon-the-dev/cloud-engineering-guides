@@ -86,7 +86,7 @@ sum(rate(http_requests_total{status=~"5.."}[5m]))
 
 **Warning Signs:**
 
-```yaml
+```text
 # CPU saturation
 cpu_usage > 80%
 
@@ -102,6 +102,24 @@ queue_depth > max_processing_rate * 60  # More than 1 min of work queued
 
 ## Alerting Best Practices
 
+!!! note "The alert examples on this page are pseudocode"
+    Names like `cpu_usage > 80%` and `error_rate > 5%` show the idea and aren't valid in any one tool. PromQL has no `%` or `ms` suffix and its boolean operators are lowercase. A real Prometheus rule for "5xx above 5% for 10 minutes" looks like this:
+
+```yaml
+groups:
+  - name: example
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{status=~"5.."}[5m]))
+            / sum(rate(http_requests_total[5m])) > 0.05
+        for: 10m
+        labels:
+          severity: page
+```
+
+For the same alert on AWS, built in Terraform against CloudWatch, do [OPS-101](./ops-101-dashboard-alarm.md).
+
 ### The Philosophy of Good Alerts
 
 **Golden Rule:** Every alert should be actionable. If an alert fires and no one needs to do anything, it's not an alert—it's noise.
@@ -112,14 +130,14 @@ queue_depth > max_processing_rate * 60  # More than 1 min of work queued
 
 **❌ Bad Alert:**
 
-```yaml
+```text
 alert: HighCPU
 expr: cpu_usage > 80%
 ```
 
 **✅ Good Alert:**
 
-```yaml
+```text
 alert: HighLatency
 expr: p95_latency > 200ms AND cpu_usage > 80%
 annotations:
@@ -164,7 +182,7 @@ severity_levels:
 
 Every alert should point to a runbook explaining what to do:
 
-```yaml
+```text
 alert: DatabaseConnectionPoolExhausted
 expr: db_connection_pool_usage > 95%
 for: 5m
@@ -188,7 +206,7 @@ annotations:
 
 **Solutions:**
 
-```yaml
+```text
 # Use 'for' clause to avoid flapping
 alert: HighErrorRate
 expr: error_rate > 5%

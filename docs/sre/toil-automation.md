@@ -175,7 +175,7 @@ print(f"Recommendation: {'AUTOMATE' if result['automate'] else 'KEEP MANUAL'}")
 
 # Output:
 # Break even in: 6.4 weeks
-# 2-year ROI: 33 hours saved
+# 2-year ROI: 200 hours saved
 # Recommendation: AUTOMATE
 ```
 
@@ -185,7 +185,7 @@ print(f"Recommendation: {'AUTOMATE' if result['automate'] else 'KEEP MANUAL'}")
 automation_candidates = [
     {
         "task": "Certificate renewal",
-        "frequency": "5x/week",
+        "runs_per_week": 5,
         "time_per_task": 30,  # minutes
         "pain_level": 8,      # 1-10 scale
         "error_prone": 9,     # 1-10 scale
@@ -193,7 +193,7 @@ automation_candidates = [
     },
     {
         "task": "Database backup verification",
-        "frequency": "1x/day",
+        "runs_per_week": 7,   # once a day
         "time_per_task": 15,
         "pain_level": 4,
         "error_prone": 7,
@@ -207,12 +207,8 @@ def prioritize_automation(tasks):
     scored_tasks = []
 
     for task in tasks:
-        # Calculate weekly time spent
-        weekly_time = (
-            task["frequency"].split("x/")[0] *
-            task["time_per_task"] / 60 *
-            (7 if "week" in task["frequency"] else 1)
-        )
+        # Calculate weekly time spent, in hours
+        weekly_time = task["runs_per_week"] * task["time_per_task"] / 60
 
         # Composite score
         score = (
@@ -230,7 +226,17 @@ def prioritize_automation(tasks):
 
     # Sort by score
     return sorted(scored_tasks, key=lambda x: x["score"], reverse=True)
+
+
+for task in prioritize_automation(automation_candidates):
+    print(f"{task['task']}: score {task['score']:.1f}, {task['weekly_hours']:.2f} h/week")
+
+# Output:
+# Certificate renewal: score 20.4, 2.50 h/week
+# Database backup verification: score 13.7, 1.75 h/week
 ```
+
+A tested runbook is the usual starting point for automation: each step that's always the same command is a candidate. [OPS-102](./ops-102-runbook.md) writes one.
 
 ## Automation Best Practices
 
@@ -554,10 +560,24 @@ def restart_service_command(service_name, environment):
 # Before: 30-step runbook to provision new environment
 # After: terraform apply
 
+variable "environment" {
+  type    = string
+  default = "dev"
+}
+
+variable "server_count" {
+  type    = number
+  default = 2
+}
+
+data "aws_ssm_parameter" "al2023" {
+  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+}
+
 resource "aws_instance" "web_server" {
   count         = var.server_count
-  ami           = data.aws_ami.ubuntu.id
-  instance_type = var.instance_type
+  ami           = data.aws_ssm_parameter.al2023.value
+  instance_type = "t3.micro"
 
   tags = {
     Name        = "web-${count.index}"
@@ -566,9 +586,11 @@ resource "aws_instance" "web_server" {
   }
 
   # Automatically configure on boot
-  user_data = templatefile("${path.module}/init-script.sh", {
-    environment = var.environment
-  })
+  user_data = <<-EOT
+    #!/bin/bash
+    dnf install -y nginx
+    systemctl enable --now nginx
+  EOT
 }
 
 # Result: Consistent, repeatable, version-controlled infrastructure
@@ -592,7 +614,7 @@ pipeline:
     duration: 5 min
 
   - stage: Security Scan
-    script: npm audit && docker scan
+    script: npm audit && trivy image --exit-code 1 --severity HIGH,CRITICAL app:$GIT_SHA
     duration: 3 min
 
   - stage: Deploy to Staging

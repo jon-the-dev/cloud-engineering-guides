@@ -177,7 +177,7 @@ Define clear severity levels to guide response:
 
 **First Actions:**
 
-```bash
+```text
 # Immediate assessment
 1. What is happening?
 2. How many users are affected?
@@ -237,7 +237,7 @@ investigation_steps = [
 
 **Option 1: Rollback**
 
-```bash
+```text
 # Fastest way to recover from bad deploy
 ✅ Pros: Quick, low risk
 ❌ Cons: Rolls back good changes too
@@ -247,7 +247,7 @@ When to use: Recent deployment suspected
 
 **Option 2: Roll Forward**
 
-```bash
+```text
 # Deploy a fix
 ✅ Pros: Keeps good changes, fixes root cause
 ❌ Cons: Takes longer, introduces risk
@@ -257,7 +257,7 @@ When to use: Rollback not possible, fix is simple
 
 **Option 3: Feature Flag**
 
-```bash
+```text
 # Disable problematic feature
 ✅ Pros: Surgical, preserves most functionality
 ❌ Cons: Feature flags must exist beforehand
@@ -267,7 +267,7 @@ When to use: Issue isolated to specific feature
 
 **Option 4: Traffic Shift**
 
-```bash
+```text
 # Route traffic away from affected systems
 ✅ Pros: Fast, preserves system for debugging
 ❌ Cons: Requires redundant infrastructure
@@ -277,7 +277,7 @@ When to use: Multi-region setup, can shift load
 
 **Option 5: Scale Up**
 
-```bash
+```text
 # Add more resources
 ✅ Pros: Simple, buys time for proper fix
 ❌ Cons: Costly, may not solve root cause
@@ -506,20 +506,50 @@ Think like an ER doctor:
 ### Decision Making Under Pressure
 
 ```python
+def score_option(time_to_implement, risk_level,
+                 probability_of_success, user_impact_reduction):
+    """Score one mitigation option. Every input is on a 1-10 scale.
+
+    Lower is better for time and risk. Higher is better for the other two.
+    """
+    return (
+        probability_of_success + user_impact_reduction
+        - time_to_implement - risk_level
+    )
+
+
 def make_incident_decision(options):
-    """Framework for making decisions during incidents"""
+    """Return option names, best first. A tie goes to the faster option."""
+    return sorted(
+        options,
+        key=lambda name: (
+            -score_option(**options[name]),
+            options[name]["time_to_implement"],
+        ),
+    )
 
-    for option in options:
-        score = evaluate(
-            time_to_implement=1-10,  # Lower is better
-            risk_level=1-10,         # Lower is better
-            probability_of_success=1-10,  # Higher is better
-            user_impact_reduction=1-10    # Higher is better
-        )
 
-    # Choose option with best score
-    # When in doubt, choose faster, lower-risk option
-    # Perfect is the enemy of good during incidents
+options = {
+    "rollback": {
+        "time_to_implement": 2, "risk_level": 2,
+        "probability_of_success": 8, "user_impact_reduction": 8,
+    },
+    "roll forward": {
+        "time_to_implement": 7, "risk_level": 6,
+        "probability_of_success": 7, "user_impact_reduction": 9,
+    },
+    "scale up": {
+        "time_to_implement": 3, "risk_level": 3,
+        "probability_of_success": 4, "user_impact_reduction": 5,
+    },
+}
+
+print(make_incident_decision(options))
+# ['rollback', 'scale up', 'roll forward']
+
+# Roll forward and scale up tie on score, so the faster one wins.
+# When in doubt, choose the faster, lower-risk option.
+# Perfect is the enemy of good during incidents.
 ```
 
 ### The Incident Spiral of Doom
@@ -573,9 +603,11 @@ Run practice incidents quarterly:
 - Accidental data deletion
 ```
 
+To run a small one yourself against a static site, with a plan, two injected faults and a review template, do [OPS-103: Game day](./ops-103-game-day.md).
+
 ### Runbook Exercises
 
-Validate runbooks by walking through them:
+Validate runbooks by walking through them. [OPS-102: Write a runbook](./ops-102-runbook.md) has a template and a worked example.
 
 - Can a new team member follow them?
 - Are steps still accurate?

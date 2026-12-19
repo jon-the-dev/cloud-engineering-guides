@@ -75,10 +75,15 @@ nav:
       - Databases.md
   - Containers:
       - Containers.md
-      - containers/docker-100.md
+      - containers/ctr-101-build-and-run.md
+      - containers/ctr-102-scan-and-ship.md
+      - containers/ctr-103-ecs-fargate.md
       - containers/kube-labs.md
   - SRE:
       - SRE.md
+      - sre/ops-101-dashboard-alarm.md
+      - sre/ops-102-runbook.md
+      - sre/ops-103-game-day.md
       - sre/slo-error-budgets.md
       - sre/monitoring-alerting.md
       - sre/incident-response.md
