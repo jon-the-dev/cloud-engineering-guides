@@ -43,6 +43,13 @@ nav:
   - Start here:
       - getting-started/prerequisites.md
       - getting-started/lab-format.md
+  - Terraform:
+      - terraform/index.md
+      - terraform/tf-101-first-apply.md
+      - terraform/tf-102-providers-versions.md
+      - terraform/tf-103-variables-outputs.md
+      - terraform/tf-104-remote-state.md
+      - terraform/tf-105-modules.md
   - AWS:
       - AWS.md
       - AWS/AWS100.md
