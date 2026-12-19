@@ -25,6 +25,7 @@ Configuration that differs between environments stays out of the image. The same
 The idea is the same for virtual machines and containers. Only the artifact changes.
 
 - [PKR-101: Bake an AMI with Packer](./Packer.md) builds a machine image for EC2 and tests it before it's registered.
+- [PKR-102](./pkr-102-azure-image.md) and [PKR-103](./pkr-103-gcp-image.md) build the same machine image on Azure and Google Cloud, [PKR-104](./pkr-104-multi-cloud.md) builds all three from one template, and [PKR-201](./pkr-201-ami-lifecycle.md) covers what happens to an AMI after the build: encryption, region copies, publishing the ID and retiring old images.
 - [CTR-101: Build and run an image](../containers/ctr-101-build-and-run.md) builds a container image, and the two labs after it push that image to a registry and deploy it by tag.
 
 In both, look for the same three habits: the artifact is built once and promoted unchanged, its version is traceable to a commit, and a deploy replaces what's running without modifying it.
