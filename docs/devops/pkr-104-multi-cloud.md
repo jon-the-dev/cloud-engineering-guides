@@ -28,7 +28,7 @@ Each cloud needs what its own lab needed:
 
 ## Cost
 
-Under $0.15 for all three clouds if you clean up the same day. The build runs a `t3.micro` on AWS for about five minutes, a `Standard_B2s` with a public IP on Azure for about fifteen, and an `e2-small` on Google Cloud for about five. All three bill by the hour or the second and Packer deletes them when it finishes.
+Under $0.15 for all three clouds if you clean up the same day. The build runs a `t3.micro` on AWS for three to eight minutes, a `Standard_B2s` with a public IP on Azure for about fifteen, and an `e2-small` on Google Cloud for about five. All three bill by the hour or the second and Packer deletes them when it finishes.
 
 The images are what keeps billing. All three clouds charge about $0.05 per GB-month for image storage: up to $0.40 a month for the AMI's snapshot, up to $1.50 for the Azure gallery version and up to $0.50 for the Compute Engine image. One forgotten run of this lab costs as much as three forgotten runs of the earlier ones, so do every Cleanup section that matches a cloud you built on.
 
@@ -446,7 +446,7 @@ packer fmt -recursive .
 packer validate .
 ```
 
-`init` should report three installed plugins, one each from `github.com/hashicorp/amazon`, `azure` and `googlecompute`. `validate` should print `The configuration is valid.` It checks all three sources without calling any cloud, so it passes with placeholder values and with no credentials at all. You can run it against the committed sample to prove the template is sound before you've created your own file:
+`init` should report three installed plugins, one each from `github.com/hashicorp/amazon`, `azure` and `googlecompute`. It prints nothing if they're already installed. `validate` should print `The configuration is valid.` It checks all three sources without calling any cloud, so it passes with placeholder values and with no credentials at all. You can run it against the committed sample to prove the template is sound before you've created your own file:
 
 ```bash
 packer validate -var-file=example.pkrvars.hcl .
@@ -492,7 +492,7 @@ The build wrote `packer-manifest.json` next to your templates. Each build append
 jq . packer-manifest.json
 ```
 
-The file has a `builds` array and a `last_run_uuid`. Each entry in `builds` has `name` (the source name, `web`), `builder_type`, `build_time` as a Unix timestamp, `artifact_id`, the `packer_run_uuid` of the run that made it, and your `custom_data`. The artifact ID's format belongs to each builder:
+The file has a `builds` array and a `last_run_uuid`. Each entry in `builds` has `name` (the source name, `web`), `builder_type`, `build_time` as a Unix timestamp, `files` (which is `null` for cloud builders), `artifact_id`, the `packer_run_uuid` of the run that made it, and your `custom_data`. The artifact ID's format belongs to each builder:
 
 | `builder_type` | `artifact_id` looks like |
 | --- | --- |
@@ -549,7 +549,7 @@ aws ec2 describe-images \
   --output table
 ```
 
-You should see one row for each build, with state `available`, a name starting `pkr-104-nginx-` and `v2.0` for IMDS support. The ID matches the one in the manifest.
+You should see one image for each build, with state `available`, a name starting `pkr-104-nginx-` and `v2.0` for IMDS support. With a single image the AWS CLI prints the table vertically, one line per field, instead of a row under column headers. The ID matches the one in the manifest.
 
 ### Azure
 
@@ -595,7 +595,8 @@ for ami in $(aws ec2 describe-images --region us-east-1 --owners self \
   echo "Deregistering $ami"
   aws ec2 deregister-image --region us-east-1 --image-id "$ami"
 
-  for snapshot in $snapshots; do
+  echo "$snapshots" | tr '\t' '\n' | while read -r snapshot; do
+    [ -n "$snapshot" ] || continue
     echo "Deleting $snapshot"
     aws ec2 delete-snapshot --region us-east-1 --snapshot-id "$snapshot"
   done
