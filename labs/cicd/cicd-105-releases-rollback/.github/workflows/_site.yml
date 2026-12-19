@@ -1,0 +1,54 @@
+name: site
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: GitHub environment to deploy to.
+        type: string
+        required: true
+      tag:
+        description: Release tag whose site bundle to deploy.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  sync:
+    name: sync ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ inputs.environment }}
+    concurrency:
+      group: site-${{ inputs.environment }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Download the release bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Not a release tag: ${TAG}"; exit 1; }
+          gh release download "${TAG}" --repo "${GITHUB_REPOSITORY}" --pattern 'site-*.tgz' --dir bundle
+          mkdir site
+          tar -xzf "bundle/site-${TAG}.tgz" -C site
+
+      - name: Sync to the environment bucket
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          account="$(aws sts get-caller-identity --query Account --output text)"
+          aws s3 sync site "s3://cicd-lab-${ENVIRONMENT}-${account}/" --delete
