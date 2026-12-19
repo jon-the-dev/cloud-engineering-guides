@@ -1,0 +1,7 @@
+# baseline/ is the unfixed module kept for the "read a finding" step. Scan it by path.
+framework:
+  - terraform
+skip-path:
+  - baseline
+quiet: true
+compact: true

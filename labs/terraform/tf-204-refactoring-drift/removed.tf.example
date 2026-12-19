@@ -1,0 +1,9 @@
+# Rename to removed.tf, and delete the aws_s3_bucket.scratch resource block, to stop managing
+# the bucket without destroying it.
+removed {
+  from = aws_s3_bucket.scratch
+
+  lifecycle {
+    destroy = false
+  }
+}

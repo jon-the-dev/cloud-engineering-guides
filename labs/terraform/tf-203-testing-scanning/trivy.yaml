@@ -1,0 +1,4 @@
+# baseline/ is the unfixed module kept for the "read a finding" step. Scan it by path.
+scan:
+  skip-dirs:
+    - baseline
