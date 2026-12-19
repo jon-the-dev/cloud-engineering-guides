@@ -21,7 +21,7 @@ On top of what PKR-101 needed, your role must be able to copy images between reg
 
 ## Cost
 
-Under $0.10 if you clean up the same day. You run two builds, each a `t3.micro` for a few minutes, plus a small inter-region data transfer charge for each copy to us-west-2.
+Under $0.10 if you clean up the same day. You run two builds, each a `t3.micro` for six to seven minutes, plus a small inter-region data transfer charge for each copy to us-west-2.
 
 The part that keeps billing is snapshots. Standard EBS snapshot storage is $0.05 per GB-month in both us-east-1 and us-west-2, and the copy in the second region is a separate snapshot with its own bill. One build of this lab's 8 GB image costs up to $0.40 a month per region, so up to $0.80 a month across the two. The lab builds twice, which makes $1.60 a month if you walk away without cleaning up. A pipeline that builds daily and never prunes is carrying 60 snapshots and up to $24 a month after the first month, and that number only goes up.
 
@@ -205,7 +205,7 @@ packer fmt .
 packer validate .
 ```
 
-`validate` should print `The configuration is valid.`
+`init` prints nothing if the Amazon plugin is already installed from PKR-101. `validate` should print `The configuration is valid.`
 
 Now ask for the AMI to be shared with another account. The account ID here is a placeholder and nothing is built:
 
@@ -238,9 +238,9 @@ This lab stops at validation, because a CMK costs $1 a month. If you have a seco
 packer build .
 ```
 
-This takes longer than PKR-101's build. After the provisioners finish, Packer creates the temporary AMI, then makes the encrypted copy in us-east-1 and the copy to us-west-2 at the same time, and AMI copies take several minutes each. Plan on about 15 minutes.
+This build does more than PKR-101's. After the provisioners finish, Packer creates the temporary AMI, then makes the encrypted copy in us-east-1 and the copy to us-west-2 at the same time. For an image this small each copy takes a minute or two, and bigger images take longer. Plan on six to seven minutes a build.
 
-The stages to look for after the smoke test are a "Copying/Encrypting AMI" line with `Copying to:` for each region, "Enabling deprecation on AMI" once per region, the tagging of each AMI and snapshot, and a line about deregistering the unencrypted temporary AMI.
+The lines to look for after the smoke test are `Copying/Encrypting AMI (ami-...) to other regions...` followed by a `Copying to:` line for each region, the build region included, then `Enabling deprecation on AMI (ami-...) in region "..."` once per region, the tagging of each AMI and snapshot, and `Deregistering the AMI and deleting unencrypted temporary AMIs and snapshots`.
 
 The last lines name one AMI per region:
 
@@ -251,7 +251,7 @@ us-east-1: ami-0123456789abcdef0
 us-west-2: ami-0fedcba9876543210
 ```
 
-Your IDs will be different. Now read the manifest:
+Your IDs will be different. Because the manifest post-processor passes the artifact through, you see this block twice. Now read the manifest:
 
 ```bash
 jq . manifest.json
@@ -528,7 +528,7 @@ for region in us-east-1 us-west-2; do
 done
 ```
 
-You should see one row per region. The two rows have the same name and different AMI IDs, state `available`, `True` under encrypted, and a deprecation time 30 days after your second build.
+You should see one table per region, each holding a single image. With one image per call the AWS CLI prints the table vertically, one line per field, instead of a row under column headers. The two images have the same name and different AMI IDs, state `available`, `True` for encrypted, and a deprecation time 30 days after your second build.
 
 Confirm which key encrypted the snapshots:
 
@@ -545,7 +545,7 @@ done
 
 One snapshot per region, encrypted, each with a KMS key ARN in its own region. The two ARNs differ because each region has its own `aws/ebs` key.
 
-Read the parameter in both regions and compare it with the first table:
+Read the parameter in both regions and compare it with the image tables:
 
 ```bash
 for region in us-east-1 us-west-2; do

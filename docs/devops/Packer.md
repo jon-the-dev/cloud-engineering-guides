@@ -24,7 +24,7 @@ Your role needs to manage EC2 instances and AMIs, create a temporary IAM role an
 
 ## Cost
 
-Under $0.05 if you clean up the same day. The build runs a `t3.micro` for about five minutes. The result is an EBS snapshot, which bills at $0.05 per GB-month for the blocks it uses, so a forgotten AMI from this lab costs up to $0.40 a month. AMIs pile up quietly when every build leaves one behind, which is why this lab's cleanup is not optional.
+Under $0.05 if you clean up the same day. The build runs a `t3.micro` for three to eight minutes. The result is an EBS snapshot, which bills at $0.05 per GB-month for the blocks it uses, so a forgotten AMI from this lab costs up to $0.40 a month. AMIs pile up quietly when every build leaves one behind, which is why this lab's cleanup is not optional.
 
 ## Steps
 
@@ -167,7 +167,7 @@ The `build` block has two provisioners. The first installs nginx with `dnf`, the
 packer init .
 ```
 
-This downloads the Amazon plugin named in `required_plugins`. You should see a line saying it installed a `github.com/hashicorp/amazon` plugin at version 1.8 or later.
+This downloads the Amazon plugin named in `required_plugins`. You should see a line saying it installed a `github.com/hashicorp/amazon` plugin at version 1.8 or later. If the plugin is already installed, `init` prints nothing.
 
 ### 3. Format and validate
 
@@ -184,7 +184,9 @@ packer validate .
 packer build .
 ```
 
-The build takes about five minutes. The output is a log of each stage, and it's worth reading once. In order, expect to see Packer find the source AMI and print its ID, create the temporary IAM instance profile and security group, launch the instance, wait for the SSM agent and open a session, run the two provisioners (the `dnf` output scrolls past, then the smoke test prints the page's HTML), stop the instance, create the AMI, and delete everything temporary.
+The build takes three to eight minutes. The output is a log of each stage, and it's worth reading once. In order, expect to see Packer find the source AMI and print its ID, create the temporary IAM instance profile and security group, launch the instance, wait for the SSM agent and open a session, run the two provisioners (the `dnf` output scrolls past, then the page's HTML prints twice, once from `tee` as the page is written and once from the smoke test), stop the instance, create the AMI, and delete everything temporary.
+
+The log still says "Waiting for SSH" and "Connected to SSH", because SSH runs inside the Session Manager tunnel. Packer also still creates a temporary key pair for that SSH session and deletes it at the end, even though no port is open.
 
 The last lines name the artifact:
 
@@ -211,7 +213,7 @@ aws ec2 describe-images \
   --output table
 ```
 
-You should see one row with state `available`, a name starting `pkr-101-nginx-`, the ID of the Amazon Linux image it was built from, and `v2.0` for IMDS support.
+You should see one image with state `available`, a name starting `pkr-101-nginx-`, the ID of the Amazon Linux image it was built from, and `v2.0` for IMDS support. With a single image the AWS CLI prints the table vertically, one line per field, instead of a row under column headers.
 
 Confirm nothing from the build is still running:
 
@@ -238,7 +240,8 @@ for ami in $(aws ec2 describe-images --region us-east-1 --owners self \
   echo "Deregistering $ami"
   aws ec2 deregister-image --region us-east-1 --image-id "$ami"
 
-  for snapshot in $snapshots; do
+  echo "$snapshots" | tr '\t' '\n' | while read -r snapshot; do
+    [ -n "$snapshot" ] || continue
     echo "Deleting $snapshot"
     aws ec2 delete-snapshot --region us-east-1 --snapshot-id "$snapshot"
   done
