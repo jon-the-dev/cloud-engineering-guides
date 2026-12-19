@@ -4,15 +4,15 @@
 
 ### Pros
 
-- Integration: Seamless integration with GitHub repositories, providing native support for CI/CD within the GitHub ecosystem.
+- Integration: Built into GitHub, so pull requests, checks, environments and deployment approvals work without extra setup.
 - Community: Access to a marketplace of actions created by the community for common tasks.
-- Cost: Free for public repositories and comes with a generous free tier for private repositories.
+- Cost: Free on standard runners for public repositories. Private repositories get a monthly allowance of minutes, then pay per minute.
 
 ### Cons
 
 - Limited to GitHub: Tightly coupled with GitHub, not suitable for projects hosted elsewhere.
 - Complexity: Complex workflows can become difficult to manage, especially for larger projects.
-- Resource Limits: Usage limits on private repositories can be restrictive for larger teams or projects.
+- Resource Limits: Minutes, artifact storage and concurrent jobs are capped by plan, and macOS and Windows runners use minutes faster than Linux. Self-hosted runners remove the minute cost but add maintenance.
 <!-- Resources: GitHub Actions Documentation -->
 
 ## Jenkins
@@ -28,14 +28,14 @@
 - Complexity: Can be complex to set up and manage, especially at scale.
 - UI/UX: The user interface is not as modern or intuitive as some newer tools.
 - Maintenance: Self-hosted instances require regular maintenance.
-- Security: Java apps are prone to vulnerabilities.
+- Security: You own the patching of the controller and every plugin, and Jenkins publishes security advisories regularly.
 <!-- Resources: Jenkins Official Website -->
 
 ## GitLab CI/CD
 
 ### Pros
 
-- Integrated Solution: Comprehensive DevOps platform with built-in CI/CD, reducing the need for additional tools.
+- Integrated Solution: Source hosting, issue tracking, container registry and CI/CD in one product, which reduces the number of tools to run.
 - Ease of Use: Intuitive YAML-based configuration for pipelines.
 - Scalability: Scales well with the GitLab infrastructure, supporting high availability.
 
@@ -43,16 +43,16 @@
 
 - Resource Intensive: Can be resource-heavy, especially for self-hosted instances.
 - Learning Curve: While GitLab CI/CD is user-friendly, mastering its full suite of features can take time.
-- Integration: While it integrates well within the GitLab ecosystem, integration with external tools can be less seamless.
+- Integration: It works best inside the GitLab ecosystem, and connecting external tools takes more effort.
 <!-- Resources: GitLab CI/CD Documentation -->
 
 ## Travis CI
 
 | Pros    | Cons |
 | -------- | ------- |
-| Ease of Setup: Simple to set up with GitHub projects, often requiring minimal configuration.  | Limited Free Tier: Limited build minutes for private repositories on the free tier.    |
-| Free Tier: Offers a free tier for public repositories, making it accessible for open-source projects. | Performance: Build start times can be slow during peak usage.    |
-| Configuration: Builds are configured using YAML files, allowing for version-controlled configuration.    | Customization: Less flexible compared to tools like Jenkins in terms of customization and extensibility.    |
+| Ease of Setup: Simple YAML configuration that lives in the repository, with little to set up for GitHub projects.  | Pricing: The unlimited free tier for open-source projects ended in 2020. Plans are credit-based now.    |
+| Configuration: Builds are configured using YAML files, allowing for version-controlled configuration.    | Adoption: Far fewer projects use it than GitHub Actions, so there are fewer examples and shared actions.    |
+|     | Customization: Less flexible compared to tools like Jenkins in terms of customization and extensibility.    |
 
 ## CircleCI
 
@@ -66,5 +66,5 @@
 
 - Pricing: Can become expensive for teams with high usage.
 - Limited Customization: While flexible, it may not offer the same level of customization as Jenkins.
-- Complexity: Complex workflows can lead to intricate configuration files.
+- Complexity: Complex workflows lead to long, hard-to-read configuration files.
 <!-- Resources: CircleCI Official Website -->

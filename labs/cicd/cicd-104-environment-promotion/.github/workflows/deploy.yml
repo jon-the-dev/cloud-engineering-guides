@@ -1,0 +1,46 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  plan-dev:
+    uses: ./.github/workflows/_plan.yml
+    with:
+      environment: dev
+      save-plan: true
+    permissions:
+      contents: read
+      id-token: write
+
+  apply-dev:
+    needs: plan-dev
+    uses: ./.github/workflows/_apply.yml
+    with:
+      environment: dev
+    permissions:
+      contents: read
+      id-token: write
+
+  plan-prod:
+    needs: apply-dev
+    uses: ./.github/workflows/_plan.yml
+    with:
+      environment: prod
+      save-plan: true
+    permissions:
+      contents: read
+      id-token: write
+
+  apply-prod:
+    needs: plan-prod
+    uses: ./.github/workflows/_apply.yml
+    with:
+      environment: prod
+    permissions:
+      contents: read
+      id-token: write

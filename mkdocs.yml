@@ -63,7 +63,11 @@ nav:
   - DevOps:
       - DevOps.md
       - CICD.md
-      - devops/CICD100.md
+      - cicd/cicd-101-first-pipeline.md
+      - cicd/cicd-102-oidc-to-aws.md
+      - cicd/cicd-103-plan-apply.md
+      - cicd/cicd-104-environment-promotion.md
+      - cicd/cicd-105-releases-rollback.md
       - devops/CICDplatforms.md
       - devops/Immutable.md
       - devops/Packer.md

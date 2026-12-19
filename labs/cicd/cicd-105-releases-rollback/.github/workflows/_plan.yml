@@ -1,0 +1,72 @@
+name: plan
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: Environment directory under envs/ to plan.
+        type: string
+        required: true
+      save-plan:
+        description: Upload the plan so a later job can apply it.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+
+jobs:
+  plan:
+    name: plan ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: envs/${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Init
+        run: terraform init -backend-config="bucket=${TF_STATE_BUCKET}"
+
+      - name: Plan
+        run: terraform plan -lock=false -out=tfplan
+
+      - name: Post plan to job summary
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          {
+            echo "### Terraform plan: ${ENVIRONMENT}"
+            echo '```text'
+            terraform show -no-color tfplan
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Save plan
+        if: inputs.save-plan
+        uses: actions/upload-artifact@v7
+        with:
+          name: tfplan-${{ inputs.environment }}
+          path: envs/${{ inputs.environment }}/tfplan
+          retention-days: 3
+          if-no-files-found: error

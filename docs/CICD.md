@@ -1,103 +1,61 @@
 # CI/CD
 
-- [CICD Labs](./devops/CICD100.md)
+Continuous integration means every change is built and checked automatically before it joins the main branch. Continuous delivery means that branch can be released at any time, and the release itself is automated and repeatable. A pipeline is the code that does both, and it earns its keep when nobody runs a deploy by hand.
 
-## Deployment Strategies
+The labs in this track build one pipeline for a small AWS site, a private S3 bucket behind CloudFront, using Terraform and GitHub Actions. Each one adds a layer to the same repository.
 
-### In-Place Deployment
+| Lab | What you add |
+| --- | --- |
+| [CICD-101: First pipeline](./cicd/cicd-101-first-pipeline.md) | Format, validate and lint checks on every pull request, and a protected `main` |
+| [CICD-102: OIDC to AWS](./cicd/cicd-102-oidc-to-aws.md) | Short-lived AWS credentials for workflows, with no stored keys |
+| [CICD-103: Plan on PR, apply on merge](./cicd/cicd-103-plan-apply.md) | Reviewable plans and applies from a saved plan |
+| [CICD-104: Environment promotion](./cicd/cicd-104-environment-promotion.md) | One commit to dev automatically, then to prod after approval |
+| [CICD-105: Releases and rollback](./cicd/cicd-105-releases-rollback.md) | Versioned releases, content rollback, and reverting infrastructure |
 
-Pros:
+## What a delivery pipeline does
 
-Simplicity: Straightforward to implement and understand, requiring minimal infrastructure changes.
-Cost-effective: Does not require additional resources for parallel environments.
-Familiarity: Commonly used, making it well-understood by many teams.
-Cons:
+A change moves through the same stages every time. Checks run on the pull request, so a broken change never reaches the main branch. A merge triggers the deploy, which goes to a low-risk environment first. Something verifies it there, and a promotion carries the same commit to the next environment. If it goes wrong, there's a defined way back. Everything in the labs maps onto one of those stages, and each stage should fail early and loudly instead of late and quietly.
 
-Downtime: Likely to incur some downtime during deployment, affecting availability.
-Riskier: Limited scope for testing in production-like environments, increasing the risk of deployment issues.
-Rollback complexity: Rolling back a deployment can be complex and time-consuming.
+Two ideas keep the stages honest. Build once and promote the result, so the thing you tested is the thing you ship. And keep environments identical in code, different only in configuration, so a success in dev means something about prod.
 
-### Blue/Green Deployment
+## Deployment strategies
 
-Pros:
+The strategy decides how new code replaces old code, and it sets your downtime, your rollback speed, and your bill.
 
-Zero downtime: Allows for live environment swapping, ensuring no service disruption.
-Instant rollback: Easy and quick to revert to the previous version if issues arise.
-Testing in production: Facilitates final testing in a production-like environment before going live.
-Cons:
+| Strategy | Downtime | Rollback | Extra cost | Fits when |
+| --- | --- | --- | --- | --- |
+| In-place | Possible | Redeploy the old version | None | Small systems where a brief interruption is acceptable |
+| Blue/green | None | Switch back to the old environment | A second environment during the switch | The deploy is slow or can't be undone in place |
+| Canary | None | Send traffic back to the old version | Traffic routing and metrics | You have real traffic and can measure harm automatically |
+| A/B | None | End the experiment | Segmentation and analysis | You're comparing user behavior |
 
-Cost: Requires double the environment resources, increasing infrastructure costs.
-Complexity: More complex setup and management compared to in-place deployments.
-Synchronization: Requires careful synchronization of databases and shared resources during the switch.
+### In-place
 
-### Canary Releases
+The new version replaces the old one on the same infrastructure. It's the simplest to build and run, costs nothing extra, and every team already understands it. The price is a window of downtime or degraded service during the deploy, little room to test under production conditions first, and a rollback that means deploying again while something is already wrong.
 
-Pros:
+### Blue/green
 
-Risk mitigation: Gradual rollout reduces the impact of errors on the entire user base.
-Real user feedback: Enables gathering real-world usage feedback and performance metrics.
-Scalable: Adjust the user percentage based on feedback and performance data.
-Cons:
+Two identical environments run side by side. Blue serves users while you deploy and test the new version on green, then you switch traffic over. The switch is quick, nothing is lost if you need to switch back, and green gets tested in production-like conditions before anyone sees it. It costs a second environment for as long as both exist, takes more to set up, and gets complicated whenever the two share state such as a database.
 
-Management overhead: More complex to manage different versions among users.
-Metric analysis: Requires sophisticated monitoring and analysis tools to measure impact accurately.
-Rollout duration: Can take longer to fully deploy a feature or fix to all users.
+### Canary
 
-### A/B Testing Deployment
+You send the new version to a small slice of traffic first and widen it as the numbers stay healthy. A bad release hurts a few users instead of all of them, and you learn from real usage. It needs routing that can split traffic, monitoring good enough to judge the new version automatically, and patience, because a full rollout takes longer. With little traffic there's no signal to judge.
 
-Pros:
+### A/B testing
 
-Data-driven decisions: Direct comparison of different versions to make informed decisions based on user interaction.
-User-centric: Focuses on improving user experience and engagement.
-Incremental improvement: Allows for continuous improvement of features based on user feedback.
-Cons:
+Strictly, A/B testing is an experiment, not a deployment strategy. Two versions of a feature run at once so you can compare how users respond. It needs user segmentation, a metric you trust, and enough traffic to reach a conclusion, and it only suits user-facing features. It's useful for deciding what to build, and it won't help you ship safely.
 
-Complexity: Requires infrastructure to segment users and serve different versions.
-Analysis resources: Needs significant resources for data collection, monitoring, and analysis.
-Scope limitation: Typically limited to user-facing features, not suitable for backend changes.
+CICD-105 compares blue/green and canary against what this site needs, and why the answer for a small static site is usually "not yet".
 
-### Automated Testing Integration
+## Related practices
 
-#### Pros
+Automated tests are what make a pipeline trustworthy. They catch problems early, give you confidence that each release is stable, and decide whether a change may merge. The costs are the time to write them and the upkeep as the code changes, and a flaky test does harm by teaching people to ignore red builds.
 
-Quality assurance: Ensures code changes meet quality standards before deployment.
-Early bug detection: Identifies and addresses issues early in the development cycle.
-Confidence: Increases confidence in the stability of the application with each release.
+Infrastructure as code makes the environments themselves part of the pipeline. Changes to infrastructure are versioned, reviewed and applied the same way as application code, and a new environment is a directory and a pull request. The cost is a learning curve and the effort of organizing it well at scale. The Terraform tracks cover that side, and these labs show how a pipeline applies it safely.
 
-#### Cons
+## Further reading
 
-Setup time: Requires time and effort to set up comprehensive test suites initially.
-Maintenance: Test suites need regular updates to stay relevant to the application's evolution.
-False positives/negatives: Risk of tests not accurately reflecting real-world usage or issues.
-
-### Infrastructure as Code (IaC) for CI/CD Setup
-
-#### Pros
-
-- Consistency: Ensures infrastructure provisioning consistency and reduces manual errors.
-- Speed: Accelerates the setup and scaling of environments.
-- Version control: Infrastructure changes can be versioned and tracked like application code.
-
-#### Cons
-
-Learning curve: Requires understanding IaC syntax and best practices.
-Initial setup: Takes time to define and test infrastructure code initially.
-Complexity: Managing and organizing IaC for large-scale environments can be complex.
-
-## Tools
-
-### GitHub
-
-#### Repo Tips
-
-<https://github.com/joelparkerhenderson/github-special-files-and-paths>
-
-#### Games
-
-<https://github.com/joshzcold/Cold-Family-Feud>
-
-#### Actions
-
-[GitHub Action for pylint - GitHub Marketplace](https://github.com/marketplace/actions/github-action-for-pylint)
-
-[Automating Dependabot with GitHub Actions - GitHub Docs](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/automating-dependabot-with-github-actions)
+- [GitHub's special files and paths](https://github.com/joelparkerhenderson/github-special-files-and-paths) lists the files GitHub treats specially in a repository
+- [GitHub Action for pylint](https://github.com/marketplace/actions/github-action-for-pylint) is an example of a linting action from the Marketplace
+- [Automating Dependabot with GitHub Actions](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/automating-dependabot-with-github-actions)
+- [Platform comparison](./devops/CICDplatforms.md) of GitHub Actions, Jenkins, GitLab CI/CD and CircleCI

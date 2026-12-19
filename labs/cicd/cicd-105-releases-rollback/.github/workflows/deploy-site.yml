@@ -1,0 +1,32 @@
+name: deploy-site
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to deploy. Use an older tag to roll back.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  dev:
+    uses: ./.github/workflows/_site.yml
+    with:
+      environment: dev
+      tag: ${{ inputs.tag }}
+    permissions:
+      contents: read
+      id-token: write
+
+  prod:
+    needs: dev
+    uses: ./.github/workflows/_site.yml
+    with:
+      environment: prod
+      tag: ${{ inputs.tag }}
+    permissions:
+      contents: read
+      id-token: write
