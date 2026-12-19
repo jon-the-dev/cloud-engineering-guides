@@ -4,7 +4,7 @@
 
 ## Incident Response Lifecycle
 
-```
+```text
 Detection → Response → Recovery → Analysis → Prevention
     ↑                                                ↓
     └────────────── Continuous Improvement ─────────┘
@@ -26,7 +26,7 @@ Define clear severity levels to guide response:
 
 ### Severity Assessment Questions
 
-```
+```text
 1. How many users are affected?
    - All users → SEV-1
    - >50% users → SEV-2
@@ -54,6 +54,7 @@ Define clear severity levels to guide response:
 ### Incident Commander (IC)
 
 **Responsibilities:**
+
 - Owns the incident from detection to resolution
 - Makes all tactical decisions
 - Delegates tasks to responders
@@ -61,12 +62,14 @@ Define clear severity levels to guide response:
 - Declares incident resolved
 
 **Key Skills:**
+
 - Stay calm under pressure
 - Clear communication
 - Decisive decision-making
 - Time management
 
 **IC Checklist:**
+
 ```markdown
 ☐ Assess severity and declare incident
 ☐ Assemble response team
@@ -83,6 +86,7 @@ Define clear severity levels to guide response:
 ### Communications Lead
 
 **Responsibilities:**
+
 - Manage internal/external communication
 - Post status page updates
 - Handle customer inquiries
@@ -90,6 +94,7 @@ Define clear severity levels to guide response:
 - Keep stakeholders informed
 
 **Communication Template:**
+
 ```markdown
 ## Status Update [TIME]
 
@@ -112,12 +117,14 @@ Define clear severity levels to guide response:
 ### Technical Lead(s)
 
 **Responsibilities:**
+
 - Deep technical investigation
 - Implement fixes
 - Test solutions
 - Provide technical guidance
 
 **Investigation Checklist:**
+
 ```markdown
 ☐ Check recent deployments/changes
 ☐ Review monitoring dashboards
@@ -132,12 +139,14 @@ Define clear severity levels to guide response:
 ### Scribe
 
 **Responsibilities:**
+
 - Document timeline of events
 - Record all actions taken
 - Track decisions made
 - Note who did what when
 
 **Timeline Format:**
+
 ```markdown
 ## Incident Timeline
 
@@ -159,6 +168,7 @@ Define clear severity levels to guide response:
 ### 1. Detection
 
 **How incidents are detected:**
+
 - Automated monitoring alerts
 - Customer reports
 - Internal user reports
@@ -166,6 +176,7 @@ Define clear severity levels to guide response:
 - External monitoring services
 
 **First Actions:**
+
 ```bash
 # Immediate assessment
 1. What is happening?
@@ -225,6 +236,7 @@ investigation_steps = [
 #### Mitigation Strategies
 
 **Option 1: Rollback**
+
 ```bash
 # Fastest way to recover from bad deploy
 ✅ Pros: Quick, low risk
@@ -234,6 +246,7 @@ When to use: Recent deployment suspected
 ```
 
 **Option 2: Roll Forward**
+
 ```bash
 # Deploy a fix
 ✅ Pros: Keeps good changes, fixes root cause
@@ -243,6 +256,7 @@ When to use: Rollback not possible, fix is simple
 ```
 
 **Option 3: Feature Flag**
+
 ```bash
 # Disable problematic feature
 ✅ Pros: Surgical, preserves most functionality
@@ -252,6 +266,7 @@ When to use: Issue isolated to specific feature
 ```
 
 **Option 4: Traffic Shift**
+
 ```bash
 # Route traffic away from affected systems
 ✅ Pros: Fast, preserves system for debugging
@@ -261,6 +276,7 @@ When to use: Multi-region setup, can shift load
 ```
 
 **Option 5: Scale Up**
+
 ```bash
 # Add more resources
 ✅ Pros: Simple, buys time for proper fix
@@ -287,6 +303,7 @@ When to use: Resource exhaustion suspected
 **Declaring Resolution:**
 
 Only declare resolved when:
+
 - ✅ Core functionality restored
 - ✅ Error rates within normal range for 30+ minutes
 - ✅ No new related alerts
@@ -294,6 +311,7 @@ Only declare resolved when:
 - ✅ Monitoring shows stable state
 
 **Don't declare resolved if:**
+
 - ❌ Just applied a temporary band-aid
 - ❌ Root cause still unknown and might recur
 - ❌ Monitoring still shows abnormalities
@@ -322,6 +340,7 @@ SEV-3:
 ```
 
 **Update Template:**
+
 ```markdown
 🚨 **INCIDENT UPDATE** - [SEV-X] - [Time]
 
@@ -363,6 +382,7 @@ We apologize for the inconvenience and will be publishing a postmortem within [X
 ```
 
 **Customer Support Script:**
+
 ```markdown
 Thank you for contacting us. We are aware of an issue affecting [service].
 
@@ -476,6 +496,7 @@ def create_incident_channel(severity, description):
 ### The Triage Mindset
 
 Think like an ER doctor:
+
 1. **Stabilize** - Stop the bleeding (restore service)
 2. **Assess** - Understand the damage (impact assessment)
 3. **Treat** - Apply appropriate treatment (implement fix)
@@ -504,7 +525,8 @@ def make_incident_decision(options):
 ### The Incident Spiral of Doom
 
 **How incidents get worse:**
-```
+
+```text
 Incident occurs
     → Panic sets in
         → Rushed "fixes" without proper testing
@@ -515,7 +537,8 @@ Incident occurs
 ```
 
 **How to avoid it:**
-```
+
+```text
 Incident occurs
     → Follow incident response process
         → Clear roles and communication
@@ -553,6 +576,7 @@ Run practice incidents quarterly:
 ### Runbook Exercises
 
 Validate runbooks by walking through them:
+
 - Can a new team member follow them?
 - Are steps still accurate?
 - Are all tools/access documented?

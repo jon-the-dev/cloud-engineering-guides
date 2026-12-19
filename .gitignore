@@ -128,3 +128,13 @@ dmypy.json
 # Pyre type checker
 .pyre/
 site/
+
+# macOS
+.DS_Store
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log

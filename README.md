@@ -1,49 +1,20 @@
-# cloud-engineering-labs
+# Cloud Engineering Labs
 
-There are many facets to Cloud Engineering. As I work with more and more engineers on learning and expanding their cloud skills, I figured it would be good to start documenting these here.
+Hands-on labs for learning to deliver cloud solutions the way a DevOps team does: Terraform for infrastructure, pull requests for changes, and the same code promoted from dev to prod.
 
-Great cloud engineers come from great Devops engineers. So we should break that down a little. What makes a good DevOps engineer? Ill start with saying that engineers with a wide variety of skills are better suited for challenges in the cloud compared to someone that is an expert in a few domains.
+Read the lessons at <https://jon-the-dev.github.io/cloud-engineering-guides/>.
 
-Areas to focus on:
+## Layout
 
-- OS
-- Databases and Caching
-- Networking & Automation
-- Monitoring & Logging
-- Configuration Management
-- Security & Reliability
-- Development Automation
-- IaC
-- Containers
-- Serverless
-- Agile & Scrum
+- `docs/` holds the lesson pages (MkDocs).
+- `labs/` holds the runnable code for each lesson.
 
-## What Is DevOps?
+## Working on the site
 
-### Operating Systems
+```bash
+pipenv sync
+make serve   # preview at http://127.0.0.1:8000
+make check   # strict build, markdown lint, Terraform validation
+```
 
-### Databases and Caching
-
-### Networking & Automation
-
-### Monitoring & Logging
-
-### Configuration Management
-
-### Security & Reliability
-
-### Development Automation
-
-### IaC
-
-### Containers
-
-- [Docker](./docker/docker-100.md)
-
-### Immutable Infrastructure
-
-- [Packer](./packer/Packer.md)
-
-### Serverless
-
-### Agile & Scrum
+New labs follow the template in [How labs work](docs/getting-started/lab-format.md).
