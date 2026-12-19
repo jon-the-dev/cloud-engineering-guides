@@ -3,3 +3,6 @@
 *.tfstate.*
 tfplan
 *.tfplan
+
+# The repo-wide site/ ignore rule would otherwise hide modules/site
+!modules/site/
