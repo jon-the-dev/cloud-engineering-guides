@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+
+dnf install -y nginx
+
+cat > /usr/share/nginx/html/index.html <<'EOF'
+<h1>${page_message}</h1>
+EOF
+
+systemctl enable --now nginx
+echo "user data finished"

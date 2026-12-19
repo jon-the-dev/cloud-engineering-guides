@@ -52,9 +52,14 @@ nav:
       - terraform/tf-105-modules.md
   - AWS:
       - AWS.md
+      - AWS/aws-101-account-guardrails.md
+      - AWS/aws-102-iam-roles.md
+      - AWS/aws-103-vpc.md
+      - AWS/aws-104-compute-user-data.md
+      - AWS/aws-105-secrets-config.md
+      - AWS/aws-106-dns-tls.md
       - AWS/AWS100.md
       - AWS/AWS200.md
-      - AWS/ec2-userdata.md
   - Azure:
       - Azure.md
       - Azure/Azure100.md
