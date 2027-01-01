@@ -1,0 +1,3513 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+        <meta name="author" content="Jon Price <jon@jonprice.io>">
+      
+      
+        <link rel="canonical" href="https://jon-the-dev.github.io/cloud-engineering-guides/cicd/cicd-105-releases-rollback/">
+      
+      
+        <link rel="prev" href="../cicd-104-environment-promotion/">
+      
+      
+        <link rel="next" href="../../devops/CICDplatforms/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>CICD-105: Releases and rollback - Cloud Engineering Labs</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="green" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#cicd-105-releases-and-rollback" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Cloud Engineering Labs" class="md-header__button md-logo" aria-label="Cloud Engineering Labs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Cloud Engineering Labs
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              CICD-105: Releases and rollback
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jon-the-dev/cloud-engineering-guides" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jon-the-dev/cloud-engineering-guides
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/prerequisites/" class="md-tabs__link">
+          
+  
+  
+  Start here
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../terraform/" class="md-tabs__link">
+          
+  
+  
+  Terraform
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../AWS/" class="md-tabs__link">
+          
+  
+  
+  AWS
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Azure/" class="md-tabs__link">
+          
+  
+  
+  Azure
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../DevOps/" class="md-tabs__link">
+          
+  
+  
+  DevOps
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Containers/" class="md-tabs__link">
+          
+  
+  
+  Containers
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../SRE/" class="md-tabs__link">
+          
+  
+  
+  SRE
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Resources/" class="md-tabs__link">
+          
+  
+  
+  Resources
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Cloud Engineering Labs" class="md-nav__button md-logo" aria-label="Cloud Engineering Labs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Cloud Engineering Labs
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jon-the-dev/cloud-engineering-guides" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jon-the-dev/cloud-engineering-guides
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/prerequisites/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prerequisites
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/lab-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How labs work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terraform
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Terraform
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terraform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-101-first-apply/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-101: First apply
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-102-providers-versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-102: Providers and version pinning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-103-variables-outputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-103: Variables, outputs and locals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-104-remote-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-104: Remote state
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-105-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-105: Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-201-environments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-201: Environments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-202-tagging-naming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-202: Tagging and naming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-203-testing-scanning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-203: Testing and scanning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-204-refactoring-drift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-204: Refactoring and drift
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-205-secrets-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-205: Secrets and state
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    AWS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS track
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-101-account-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-101: Account setup and guardrails
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-102-iam-roles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-102: IAM roles and least privilege
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-103-vpc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-103: VPC networking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-104-compute-user-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-104: Compute with user data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-105-secrets-config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-105: Secrets and configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-106-dns-tls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-106: DNS and TLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/AWS100/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS 100 practice tickets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/AWS200/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS 200 practice tickets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Azure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Azure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Azure/Azure100/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure 100 Labs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Azure/Azure200/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure 200 Labs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Azure/AzureMonitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure Monitoring
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DevOps
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    DevOps
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DevOps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DevOps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CICD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CI/CD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cicd-101-first-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-101: First pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cicd-102-oidc-to-aws/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-102: OIDC to AWS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cicd-103-plan-apply/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-103: Plan on PR, apply on merge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cicd-104-environment-promotion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-104: Environment promotion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-105: Releases and rollback
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-105: Releases and rollback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objectives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prerequisites
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cost
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#two-kinds-of-change-two-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Two kinds of change, two paths
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Steps
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Steps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-take-the-content-out-of-terraform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Take the content out of Terraform
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-write-the-release-workflows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Write the release workflows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-let-environments-deploy-from-tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Let environments deploy from tags
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-protect-the-tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Protect the tags
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-ship-the-infrastructure-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Ship the infrastructure change
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-cut-the-first-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Cut the first release
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-ship-a-second-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Ship a second release
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-ship-a-bad-release-then-roll-it-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Ship a bad release, then roll it back
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9-roll-back-infrastructure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Roll back infrastructure
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bluegreen-and-canary-for-this-site" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Blue/green and canary, for this site
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cleanup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#going-further" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Going further
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/CICDplatforms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CI/CD Platforms
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/Immutable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Immutable infrastructure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/Packer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-101: Bake an AMI with Packer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/pkr-102-azure-image/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-102: Bake an Azure image with Packer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/pkr-103-gcp-image/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-103: Bake a Google Cloud image with Packer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/pkr-104-multi-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-104: One template, three clouds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/pkr-201-ami-lifecycle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-201: AMI lifecycle on AWS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/ConfigMgmt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config Mgmt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Databases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Databases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Containers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Containers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Containers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Containers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../containers/ctr-101-build-and-run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CTR-101: Build and run an image
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../containers/ctr-102-scan-and-ship/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CTR-102: Scan and ship
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../containers/ctr-103-ecs-fargate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CTR-103: Run on ECS Fargate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../containers/kube-labs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kubernetes: where to go next
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SRE
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    SRE
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../SRE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Site Reliability Engineering (SRE)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/ops-101-dashboard-alarm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OPS-101: Dashboard and alarm as code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/ops-102-runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OPS-102: Write a runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/ops-103-game-day/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OPS-103: Game day
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/slo-error-budgets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SLOs and Error Budgets - Tips &amp; Tricks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/monitoring-alerting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monitoring and Alerting Best Practices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/incident-response/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Incident Response - Tips &amp; Tricks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/toil-automation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Toil Reduction and Automation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/oncall-practices/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Call Best Practices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resources
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Resources
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Resources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Patterns/Serverless/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Serverless
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objectives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prerequisites
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cost
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#two-kinds-of-change-two-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Two kinds of change, two paths
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Steps
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Steps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-take-the-content-out-of-terraform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Take the content out of Terraform
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-write-the-release-workflows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Write the release workflows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-let-environments-deploy-from-tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Let environments deploy from tags
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-protect-the-tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Protect the tags
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-ship-the-infrastructure-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Ship the infrastructure change
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-cut-the-first-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Cut the first release
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-ship-a-second-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Ship a second release
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-ship-a-bad-release-then-roll-it-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Ship a bad release, then roll it back
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9-roll-back-infrastructure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Roll back infrastructure
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bluegreen-and-canary-for-this-site" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Blue/green and canary, for this site
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cleanup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#going-further" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Going further
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="cicd-105-releases-and-rollback">CICD-105: Releases and rollback<a class="headerlink" href="#cicd-105-releases-and-rollback" title="Permanent link">&para;</a></h1>
+<p>You'll ship the site's content as a versioned release, deploy it through the dev-to-prod gate from lab 104, and roll it back without rebuilding anything. Then you'll roll back an infrastructure change the only way Terraform allows: by shipping a new commit.</p>
+<h2 id="objectives">Objectives<a class="headerlink" href="#objectives" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Cut tag-based releases with semantic versions</li>
+<li>Package the site content once and deploy those exact bytes to every environment</li>
+<li>Roll back content by redeploying an older release</li>
+<li>Roll back infrastructure by reverting the commit and letting the pipeline apply it</li>
+<li>Judge when blue/green and canary deployments are worth their cost</li>
+</ul>
+<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../cicd-104-environment-promotion/">CICD-104: Environment promotion</a>, finished and working, with both environments deployed</li>
+<li>Code: <a href="https://github.com/jon-the-dev/cloud-engineering-guides/tree/main/labs/cicd/cicd-105-releases-rollback"><code>labs/cicd/cicd-105-releases-rollback</code></a></li>
+</ul>
+<h2 id="cost">Cost<a class="headerlink" href="#cost" title="Permanent link">&para;</a></h2>
+<p>Under $0.01 more than lab 104. Release bundles are a few kilobytes, and GitHub release assets don't count against Actions storage. Nothing here bills by the hour.</p>
+<h2 id="two-kinds-of-change-two-paths">Two kinds of change, two paths<a class="headerlink" href="#two-kinds-of-change-two-paths" title="Permanent link">&para;</a></h2>
+<p>Infrastructure and content change at different speeds and carry different risks. A bucket policy change is rare and can lock you out of your own site, so it goes through Terraform's plan and review. A copy edit happens daily and can't break anything but one page, so making it wait for a Terraform plan is friction without protection.</p>
+<p>So from here on, Terraform owns the bucket and the distribution, and releases own what's inside the bucket. That split also removes a conflict: if Terraform manages the objects and a deploy step syncs them, each undoes the other's work on its next run. One writer per object.</p>
+<p>A release is a Git tag named <code>vMAJOR.MINOR.PATCH</code>. For a site, a workable reading of semantic versioning is: patch for fixes to existing content, minor for new pages or sections, major for anything that changes URLs and could break links people hold. The number isn't magic. What matters is that a tag names one exact, immutable bundle, so "what's in prod?" has a one-word answer and "go back" means "deploy that word again".</p>
+<h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
+<p>These commands use <code>STATE_BUCKET</code> from lab 102. If you opened a new terminal, set it and the repository name again:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">STATE_BUCKET</span><span class="o">=</span><span class="s2">"cicd-lab-tfstate-</span><span class="k">$(</span>aws<span class="w"> </span>sts<span class="w"> </span>get-caller-identity<span class="w"> </span>--query<span class="w"> </span>Account<span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span><span class="s2">"</span>
+<span class="nv">OWNER</span><span class="o">=</span><span class="k">$(</span>gh<span class="w"> </span>api<span class="w"> </span>user<span class="w"> </span>-q<span class="w"> </span>.login<span class="k">)</span>
+<span class="nv">REPO</span><span class="o">=</span><span class="s2">"</span><span class="nv">$OWNER</span><span class="s2">/cicd-lab"</span>
+</code></pre></div>
+<h3 id="1-take-the-content-out-of-terraform">1. Take the content out of Terraform<a class="headerlink" href="#1-take-the-content-out-of-terraform" title="Permanent link">&para;</a></h3>
+<p>Start a branch.</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>switch<span class="w"> </span>main<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>pull
+git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>release-flow
+</code></pre></div>
+<p>In <code>modules/site/main.tf</code>, delete the <code>aws_s3_object</code> resources, <code>content</code> and <code>deployed</code>, and shrink <code>locals</code> to the bucket name:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">locals</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">bucket_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"cicd-lab-${var.environment}-${data.aws_caller_identity.current.account_id}"</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Replace <code>modules/site/variables.tf</code>. The module only needs the environment now:</p>
+<div class="highlight"><pre><span></span><code><span class="kr">variable</span><span class="w"> </span><span class="nv">"environment"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Environment name, used in resource names. Example: dev"</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Replace <code>envs/dev/main.tf</code> and <code>envs/dev/variables.tf</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">locals</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">environment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"dev"</span>
+<span class="p">}</span>
+
+<span class="kr">provider</span><span class="w"> </span><span class="nv">"aws"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">region</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.region</span>
+
+<span class="w">  </span><span class="nb">default_tags</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nb">tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="na">Project</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"cicd-lab"</span>
+<span class="w">      </span><span class="na">Environment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">local.environment</span>
+<span class="w">      </span><span class="na">ManagedBy</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"terraform"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kr">module</span><span class="w"> </span><span class="nv">"site"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"../../modules/site"</span>
+
+<span class="w">  </span><span class="na">environment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">local.environment</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="kr">variable</span><span class="w"> </span><span class="nv">"region"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"AWS region for the environment."</span>
+<span class="w">  </span><span class="na">default</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"us-east-1"</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Rebuild prod from dev the same way you did in lab 104, and stop the plan job from passing a variable that no longer exists:</p>
+<div class="highlight"><pre><span></span><code>cp<span class="w"> </span>envs/dev/main.tf<span class="w"> </span>envs/dev/variables.tf<span class="w"> </span>envs/prod/
+sed<span class="w"> </span>-i.bak<span class="w"> </span><span class="s1">'s/"dev"/"prod"/'</span><span class="w"> </span>envs/prod/main.tf
+rm<span class="w"> </span>envs/prod/*.bak
+sed<span class="w"> </span>-i.bak<span class="w"> </span><span class="s1">'/TF_VAR_git_sha/d'</span><span class="w"> </span>.github/workflows/_plan.yml
+rm<span class="w"> </span>.github/workflows/_plan.yml.bak
+</code></pre></div>
+<p>Last, a content-only change shouldn't ask for a production approval. Rename the infrastructure workflow and limit it to changes that affect infrastructure:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>mv<span class="w"> </span>.github/workflows/deploy.yml<span class="w"> </span>.github/workflows/infra.yml
+sed<span class="w"> </span>-i.bak<span class="w"> </span><span class="s1">'s/^name: deploy$/name: infra/'</span><span class="w"> </span>.github/workflows/infra.yml
+rm<span class="w"> </span>.github/workflows/infra.yml.bak
+</code></pre></div>
+<p>Then edit the <code>on:</code> block of <code>.github/workflows/infra.yml</code> so it reads:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">on</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">push</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">branches</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">main</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">paths</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">envs/**</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">modules/**</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.github/workflows/infra.yml</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.github/workflows/_plan.yml</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.github/workflows/_apply.yml</span>
+</code></pre></div>
+<p>A <code>paths</code> filter on a push trigger is safe. It would be a trap on a trigger that feeds a required check, as lab 101 explained, but nothing requires this workflow.</p>
+<h3 id="2-write-the-release-workflows">2. Write the release workflows<a class="headerlink" href="#2-write-the-release-workflows" title="Permanent link">&para;</a></h3>
+<p>Three files. <code>_site.yml</code> is the reusable piece: given an environment and a tag, it downloads that release's bundle and syncs it to the environment's bucket.</p>
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>&gt;<span class="w"> </span>.github/workflows/_site.yml<span class="w"> </span><span class="s">&lt;&lt;'YAML'</span>
+<span class="s">name: site</span>
+
+<span class="s">on:</span>
+<span class="s">  workflow_call:</span>
+<span class="s">    inputs:</span>
+<span class="s">      environment:</span>
+<span class="s">        description: GitHub environment to deploy to.</span>
+<span class="s">        type: string</span>
+<span class="s">        required: true</span>
+<span class="s">      tag:</span>
+<span class="s">        description: Release tag whose site bundle to deploy.</span>
+<span class="s">        type: string</span>
+<span class="s">        required: true</span>
+
+<span class="s">permissions:</span>
+<span class="s">  contents: read</span>
+
+<span class="s">env:</span>
+<span class="s">  AWS_REGION: us-east-1</span>
+
+<span class="s">jobs:</span>
+<span class="s">  sync:</span>
+<span class="s">    name: sync ${{ inputs.environment }}</span>
+<span class="s">    runs-on: ubuntu-latest</span>
+<span class="s">    timeout-minutes: 10</span>
+<span class="s">    environment: ${{ inputs.environment }}</span>
+<span class="s">    concurrency:</span>
+<span class="s">      group: site-${{ inputs.environment }}</span>
+<span class="s">      cancel-in-progress: false</span>
+<span class="s">    permissions:</span>
+<span class="s">      contents: read</span>
+<span class="s">      id-token: write</span>
+<span class="s">    steps:</span>
+<span class="s">      - uses: aws-actions/configure-aws-credentials@v6</span>
+<span class="s">        with:</span>
+<span class="s">          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}</span>
+<span class="s">          aws-region: ${{ env.AWS_REGION }}</span>
+
+<span class="s">      - name: Download the release bundle</span>
+<span class="s">        env:</span>
+<span class="s">          GH_TOKEN: ${{ github.token }}</span>
+<span class="s">          TAG: ${{ inputs.tag }}</span>
+<span class="s">        run: |</span>
+<span class="s">          [[ "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Not a release tag: ${TAG}"; exit 1; }</span>
+<span class="s">          gh release download "${TAG}" --repo "${GITHUB_REPOSITORY}" --pattern 'site-*.tgz' --dir bundle</span>
+<span class="s">          mkdir site</span>
+<span class="s">          tar -xzf "bundle/site-${TAG}.tgz" -C site</span>
+
+<span class="s">      - name: Sync to the environment bucket</span>
+<span class="s">        env:</span>
+<span class="s">          ENVIRONMENT: ${{ inputs.environment }}</span>
+<span class="s">        run: |</span>
+<span class="s">          account="$(aws sts get-caller-identity --query Account --output text)"</span>
+<span class="s">          aws s3 sync site "s3://cicd-lab-${ENVIRONMENT}-${account}/" --delete</span>
+<span class="s">YAML</span>
+</code></pre></div>
+<p><code>release.yml</code> fires when you push a version tag. It packages the site, publishes the release, then deploys to dev and prod using the reusable workflow.</p>
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>&gt;<span class="w"> </span>.github/workflows/release.yml<span class="w"> </span><span class="s">&lt;&lt;'YAML'</span>
+<span class="s">name: release</span>
+
+<span class="s">on:</span>
+<span class="s">  push:</span>
+<span class="s">    tags: ["v[0-9]+.[0-9]+.[0-9]+"]</span>
+
+<span class="s">permissions:</span>
+<span class="s">  contents: read</span>
+
+<span class="s">jobs:</span>
+<span class="s">  package:</span>
+<span class="s">    runs-on: ubuntu-latest</span>
+<span class="s">    timeout-minutes: 10</span>
+<span class="s">    permissions:</span>
+<span class="s">      contents: write</span>
+<span class="s">    steps:</span>
+<span class="s">      - uses: actions/checkout@v7</span>
+
+<span class="s">      - name: Package the site</span>
+<span class="s">        env:</span>
+<span class="s">          VERSION: ${{ github.ref_name }}</span>
+<span class="s">        run: |</span>
+<span class="s">          mkdir dist</span>
+<span class="s">          cp -R website/. dist/</span>
+<span class="s">          printf '{"version":"%s","git_sha":"%s"}\n' "${VERSION}" "${GITHUB_SHA}" &gt; dist/version.json</span>
+<span class="s">          tar -czf "site-${VERSION}.tgz" -C dist .</span>
+
+<span class="s">      - name: Publish the release</span>
+<span class="s">        env:</span>
+<span class="s">          GH_TOKEN: ${{ github.token }}</span>
+<span class="s">          VERSION: ${{ github.ref_name }}</span>
+<span class="s">        run: gh release create "${VERSION}" "site-${VERSION}.tgz" --title "${VERSION}" --generate-notes</span>
+
+<span class="s">  dev:</span>
+<span class="s">    needs: package</span>
+<span class="s">    uses: ./.github/workflows/_site.yml</span>
+<span class="s">    with:</span>
+<span class="s">      environment: dev</span>
+<span class="s">      tag: ${{ github.ref_name }}</span>
+<span class="s">    permissions:</span>
+<span class="s">      contents: read</span>
+<span class="s">      id-token: write</span>
+
+<span class="s">  prod:</span>
+<span class="s">    needs: dev</span>
+<span class="s">    uses: ./.github/workflows/_site.yml</span>
+<span class="s">    with:</span>
+<span class="s">      environment: prod</span>
+<span class="s">      tag: ${{ github.ref_name }}</span>
+<span class="s">    permissions:</span>
+<span class="s">      contents: read</span>
+<span class="s">      id-token: write</span>
+<span class="s">YAML</span>
+</code></pre></div>
+<p><code>deploy-site.yml</code> deploys any existing release by hand. It's the rollback button.</p>
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>&gt;<span class="w"> </span>.github/workflows/deploy-site.yml<span class="w"> </span><span class="s">&lt;&lt;'YAML'</span>
+<span class="s">name: deploy-site</span>
+
+<span class="s">on:</span>
+<span class="s">  workflow_dispatch:</span>
+<span class="s">    inputs:</span>
+<span class="s">      tag:</span>
+<span class="s">        description: Release tag to deploy. Use an older tag to roll back.</span>
+<span class="s">        type: string</span>
+<span class="s">        required: true</span>
+
+<span class="s">permissions:</span>
+<span class="s">  contents: read</span>
+
+<span class="s">jobs:</span>
+<span class="s">  dev:</span>
+<span class="s">    uses: ./.github/workflows/_site.yml</span>
+<span class="s">    with:</span>
+<span class="s">      environment: dev</span>
+<span class="s">      tag: ${{ inputs.tag }}</span>
+<span class="s">    permissions:</span>
+<span class="s">      contents: read</span>
+<span class="s">      id-token: write</span>
+
+<span class="s">  prod:</span>
+<span class="s">    needs: dev</span>
+<span class="s">    uses: ./.github/workflows/_site.yml</span>
+<span class="s">    with:</span>
+<span class="s">      environment: prod</span>
+<span class="s">      tag: ${{ inputs.tag }}</span>
+<span class="s">    permissions:</span>
+<span class="s">      contents: read</span>
+<span class="s">      id-token: write</span>
+<span class="s">YAML</span>
+</code></pre></div>
+<p>A few details are worth slowing down for.</p>
+<p>The bundle is built once, in <code>package</code>, and everything after that downloads the attached asset. Dev and prod receive identical bytes. The bundle also carries a <code>version.json</code> stamped with the tag and commit, so any environment can tell you what it's running. Nothing is rebuilt for prod, and nothing is rebuilt for a rollback.</p>
+<p>The <code>package</code> job is the only place in the track that has <code>contents: write</code>, because creating a release needs it. Every other job reads. <code>gh release create</code> ships on the runner already, so there's no third-party action to trust with that token.</p>
+<p>The tag input reaches the shell through an environment variable and is checked against a strict pattern before use. A workflow input is attacker-controllable text on any repository where someone else can trigger it. Splicing it directly into a <code>run:</code> script is how shell injection happens in Actions. The same habit applies to branch names and pull request titles.</p>
+<p>The sync derives the bucket name from the environment and your account ID, matching the naming in the Terraform module, so no extra variable is needed. <code>--delete</code> removes anything in the bucket that isn't in the release, which is what makes a rollback a true restore and not an overlay.</p>
+<p>There's no CloudFront invalidation here because the distribution uses the managed <code>CachingDisabled</code> policy, so changes show at once. If you switch to a caching policy, add <code>aws cloudfront create-invalidation</code> after the sync. The apply roles already allow it.</p>
+<h3 id="3-let-environments-deploy-from-tags">3. Let environments deploy from tags<a class="headerlink" href="#3-let-environments-deploy-from-tags" title="Permanent link">&para;</a></h3>
+<p>Lab 104 limited both environments to the <code>main</code> branch. A release runs from a tag ref, so the branch policy would block it. Add a tag pattern to each environment:</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span>env<span class="w"> </span><span class="k">in</span><span class="w"> </span>dev<span class="w"> </span>prod<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span>gh<span class="w"> </span>api<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"repos/</span><span class="nv">$REPO</span><span class="s2">/environments/</span><span class="nv">$env</span><span class="s2">/deployment-branch-policies"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>-f<span class="w"> </span><span class="s1">'name=v*'</span><span class="w"> </span>-f<span class="w"> </span><span class="nv">type</span><span class="o">=</span>tag
+<span class="k">done</span>
+</code></pre></div>
+<p>The OIDC trust doesn't change. A job that targets an environment sends the environment subject whatever ref started it.</p>
+<h3 id="4-protect-the-tags">4. Protect the tags<a class="headerlink" href="#4-protect-the-tags" title="Permanent link">&para;</a></h3>
+<p>A release tag is only useful if it can't move. If someone can delete <code>v1.0.0</code> and recreate it on a different commit, "deploy v1.0.0" stops meaning anything. A tag ruleset blocks that:</p>
+<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>api<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"repos/</span><span class="nv">$REPO</span><span class="s2">/rulesets"</span><span class="w"> </span>--input<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'JSON'</span>
+<span class="s">{</span>
+<span class="s">  "name": "protect-release-tags",</span>
+<span class="s">  "target": "tag",</span>
+<span class="s">  "enforcement": "active",</span>
+<span class="s">  "conditions": { "ref_name": { "include": ["refs/tags/v*"], "exclude": [] } },</span>
+<span class="s">  "rules": [{ "type": "deletion" }, { "type": "update" }]</span>
+<span class="s">}</span>
+<span class="s">JSON</span>
+</code></pre></div>
+<p>The ruleset doesn't block creating tags, so you can still release. If the API rejects the body, make the same rule under Settings, Rules, Rulesets in the UI.</p>
+<h3 id="5-ship-the-infrastructure-change">5. Ship the infrastructure change<a class="headerlink" href="#5-ship-the-infrastructure-change" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>add<span class="w"> </span>.
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Move site content to versioned releases"</span>
+git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>release-flow
+gh<span class="w"> </span>pr<span class="w"> </span>create<span class="w"> </span>--fill
+gh<span class="w"> </span>pr<span class="w"> </span>checks<span class="w"> </span>--watch
+</code></pre></div>
+<p>Read both plans. Each shows <code>Plan: 0 to add, 0 to change, 3 to destroy.</code>, the three objects Terraform stops managing. Notice that Terraform destroys them, so the site returns an error until you ship a release. That's the honest cost of handing over ownership, and it's why this happens in dev and prod behind an approval and not by surprise. Merge, then approve prod:</p>
+<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>pr<span class="w"> </span>merge<span class="w"> </span>--squash<span class="w"> </span>--delete-branch
+gh<span class="w"> </span>run<span class="w"> </span>watch
+</code></pre></div>
+<p>Use the approval call from lab 104 for the <code>prod</code> pause. The <code>infra</code> workflow runs, because the change touched <code>envs/</code> and <code>modules/</code>.</p>
+<h3 id="6-cut-the-first-release">6. Cut the first release<a class="headerlink" href="#6-cut-the-first-release" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>switch<span class="w"> </span>main<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>pull
+git<span class="w"> </span>tag<span class="w"> </span>-a<span class="w"> </span>v1.0.0<span class="w"> </span>-m<span class="w"> </span><span class="s2">"First release"</span>
+git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>v1.0.0
+gh<span class="w"> </span>run<span class="w"> </span>watch
+</code></pre></div>
+<p>An annotated tag (<code>-a</code>) records who made it and when. The <code>release</code> workflow packages the site, creates the GitHub release, deploys to dev, and stops for approval before prod. Approve it the same way as before:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">RUN_ID</span><span class="o">=</span><span class="k">$(</span>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--workflow<span class="w"> </span>release.yml<span class="w"> </span>--limit<span class="w"> </span><span class="m">1</span><span class="w"> </span>--json<span class="w"> </span>databaseId<span class="w"> </span>-q<span class="w"> </span><span class="s1">'.[0].databaseId'</span><span class="k">)</span>
+<span class="nv">ENV_ID</span><span class="o">=</span><span class="k">$(</span>gh<span class="w"> </span>api<span class="w"> </span><span class="s2">"repos/</span><span class="nv">$REPO</span><span class="s2">/actions/runs/</span><span class="nv">$RUN_ID</span><span class="s2">/pending_deployments"</span><span class="w"> </span>-q<span class="w"> </span><span class="s1">'.[0].environment.id'</span><span class="k">)</span>
+gh<span class="w"> </span>api<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"repos/</span><span class="nv">$REPO</span><span class="s2">/actions/runs/</span><span class="nv">$RUN_ID</span><span class="s2">/pending_deployments"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-F<span class="w"> </span><span class="s2">"environment_ids[]=</span><span class="nv">$ENV_ID</span><span class="s2">"</span><span class="w"> </span>-f<span class="w"> </span><span class="nv">state</span><span class="o">=</span>approved<span class="w"> </span>-f<span class="w"> </span><span class="nv">comment</span><span class="o">=</span><span class="s2">"Release looks right"</span>
+</code></pre></div>
+<p>Check the release and the sites:</p>
+<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>release<span class="w"> </span>view<span class="w"> </span>v1.0.0
+<span class="k">for</span><span class="w"> </span>env<span class="w"> </span><span class="k">in</span><span class="w"> </span>dev<span class="w"> </span>prod<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span>terraform<span class="w"> </span>-chdir<span class="o">=</span>envs/<span class="nv">$env</span><span class="w"> </span>init<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span><span class="w"> </span>-backend-config<span class="o">=</span><span class="s2">"bucket=</span><span class="nv">$STATE_BUCKET</span><span class="s2">"</span><span class="w"> </span>&gt;/dev/null
+<span class="w">  </span><span class="nv">url</span><span class="o">=</span><span class="k">$(</span>terraform<span class="w"> </span>-chdir<span class="o">=</span>envs/<span class="nv">$env</span><span class="w"> </span>output<span class="w"> </span>-raw<span class="w"> </span>url<span class="k">)</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$env</span><span class="s2">: </span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$url</span><span class="s2">/version.json"</span><span class="k">)</span><span class="s2">"</span>
+<span class="k">done</span>
+</code></pre></div>
+<p>The release lists one asset, <code>site-v1.0.0.tgz</code>. Both sites print <code>{"version":"v1.0.0","git_sha":"..."}</code> with the same SHA.</p>
+<h3 id="7-ship-a-second-release">7. Ship a second release<a class="headerlink" href="#7-ship-a-second-release" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>homepage-copy
+sed<span class="w"> </span>-i.bak<span class="w"> </span><span class="s1">'s/You deployed this page with Terraform./Release 1.1.0 is live./'</span><span class="w"> </span>website/index.html
+rm<span class="w"> </span>website/index.html.bak
+git<span class="w"> </span>commit<span class="w"> </span>-am<span class="w"> </span><span class="s2">"Update homepage copy"</span>
+git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>homepage-copy
+gh<span class="w"> </span>pr<span class="w"> </span>create<span class="w"> </span>--fill
+gh<span class="w"> </span>pr<span class="w"> </span>checks<span class="w"> </span>--watch
+gh<span class="w"> </span>pr<span class="w"> </span>merge<span class="w"> </span>--squash<span class="w"> </span>--delete-branch
+</code></pre></div>
+<p>The merge does not start the <code>infra</code> workflow, because no infrastructure file changed. No approval is requested. Tag and release:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>switch<span class="w"> </span>main<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>pull
+git<span class="w"> </span>tag<span class="w"> </span>-a<span class="w"> </span>v1.1.0<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Homepage copy"</span>
+git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>v1.1.0
+</code></pre></div>
+<p>Approve prod as before. Confirm with <code>curl -s "$url"</code> and <code>curl -s "$url/version.json"</code>.</p>
+<h3 id="8-ship-a-bad-release-then-roll-it-back">8. Ship a bad release, then roll it back<a class="headerlink" href="#8-ship-a-bad-release-then-roll-it-back" title="Permanent link">&para;</a></h3>
+<p>Break the page on purpose and release it:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>bad-change
+sed<span class="w"> </span>-i.bak<span class="w"> </span><span class="s1">'s/Release 1.1.0 is live./Oops./'</span><span class="w"> </span>website/index.html
+rm<span class="w"> </span>website/index.html.bak
+git<span class="w"> </span>commit<span class="w"> </span>-am<span class="w"> </span><span class="s2">"Break the homepage"</span>
+git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>bad-change
+gh<span class="w"> </span>pr<span class="w"> </span>create<span class="w"> </span>--fill
+gh<span class="w"> </span>pr<span class="w"> </span>checks<span class="w"> </span>--watch
+gh<span class="w"> </span>pr<span class="w"> </span>merge<span class="w"> </span>--squash<span class="w"> </span>--delete-branch
+git<span class="w"> </span>switch<span class="w"> </span>main<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>pull
+git<span class="w"> </span>tag<span class="w"> </span>-a<span class="w"> </span>v1.2.0<span class="w"> </span>-m<span class="w"> </span><span class="s2">"A mistake"</span>
+git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>v1.2.0
+</code></pre></div>
+<p>Let it reach dev, and open the dev URL. You see "Oops". Approve prod too, so the mistake is live and you have something real to undo. Now roll back. Rolling back content means redeploying a release you already know is good:</p>
+<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>workflow<span class="w"> </span>run<span class="w"> </span>deploy-site.yml<span class="w"> </span>-f<span class="w"> </span><span class="nv">tag</span><span class="o">=</span>v1.1.0
+gh<span class="w"> </span>run<span class="w"> </span>watch
+</code></pre></div>
+<p>Dev syncs, then prod waits. Approve it. When it finishes, <code>version.json</code> on both environments says <code>v1.1.0</code> again, and <code>--delete</code> has removed anything that only <code>v1.2.0</code> had. Nothing was rebuilt and no code was touched, so the rollback is fast and boring, which is what you want at the worst moment.</p>
+<p>Two rules for what comes next. Don't delete the <code>v1.2.0</code> release and tag and reuse the name, because anything that cached or recorded it now disagrees with you. Leave it, mark it so nobody deploys it (<code>gh release edit v1.2.0 --prerelease</code>), and fix forward as <code>v1.2.1</code>.</p>
+<h3 id="9-roll-back-infrastructure">9. Roll back infrastructure<a class="headerlink" href="#9-roll-back-infrastructure" title="Permanent link">&para;</a></h3>
+<p>Terraform has no undo. The state describes what exists now. The code describes what you want. Rollback is changing the code back and applying again, which makes it the same pipeline and the same review as any other change, with a commit in the history that says what happened and when.</p>
+<p>Make a change that's wrong but reversible: point the distribution's default root object at a file that doesn't exist.</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>bad-infra
+sed<span class="w"> </span>-i.bak<span class="w"> </span><span class="s1">'s/default_root_object = "index.html"/default_root_object = "index.htm"/'</span><span class="w"> </span>modules/site/main.tf
+rm<span class="w"> </span>modules/site/main.tf.bak
+git<span class="w"> </span>commit<span class="w"> </span>-am<span class="w"> </span><span class="s2">"Change the root object"</span>
+git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>bad-infra
+gh<span class="w"> </span>pr<span class="w"> </span>create<span class="w"> </span>--fill
+gh<span class="w"> </span>pr<span class="w"> </span>checks<span class="w"> </span>--watch
+gh<span class="w"> </span>pr<span class="w"> </span>merge<span class="w"> </span>--squash<span class="w"> </span>--delete-branch
+</code></pre></div>
+<p>The plans should each show one update in place, <code>default_root_object = "index.html" -&gt; "index.htm"</code>. A reviewer who reads them carefully would stop here. Pretend you didn't. Let the <code>infra</code> run apply to dev, then reject the prod approval:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">RUN_ID</span><span class="o">=</span><span class="k">$(</span>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--workflow<span class="w"> </span>infra.yml<span class="w"> </span>--limit<span class="w"> </span><span class="m">1</span><span class="w"> </span>--json<span class="w"> </span>databaseId<span class="w"> </span>-q<span class="w"> </span><span class="s1">'.[0].databaseId'</span><span class="k">)</span>
+<span class="nv">ENV_ID</span><span class="o">=</span><span class="k">$(</span>gh<span class="w"> </span>api<span class="w"> </span><span class="s2">"repos/</span><span class="nv">$REPO</span><span class="s2">/actions/runs/</span><span class="nv">$RUN_ID</span><span class="s2">/pending_deployments"</span><span class="w"> </span>-q<span class="w"> </span><span class="s1">'.[0].environment.id'</span><span class="k">)</span>
+gh<span class="w"> </span>api<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"repos/</span><span class="nv">$REPO</span><span class="s2">/actions/runs/</span><span class="nv">$RUN_ID</span><span class="s2">/pending_deployments"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-F<span class="w"> </span><span class="s2">"environment_ids[]=</span><span class="nv">$ENV_ID</span><span class="s2">"</span><span class="w"> </span>-f<span class="w"> </span><span class="nv">state</span><span class="o">=</span>rejected<span class="w"> </span>-f<span class="w"> </span><span class="nv">comment</span><span class="o">=</span><span class="s2">"Wrong root object"</span>
+</code></pre></div>
+<p>Dev's root URL is now broken, which a <code>curl -s -o /dev/null -w '%{http_code}\n' "$url"</code> shows as an error status, and prod is untouched. That's the gate earning its keep. Now revert:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>switch<span class="w"> </span>main<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>pull
+git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>revert-root-object
+git<span class="w"> </span>revert<span class="w"> </span>--no-edit<span class="w"> </span>HEAD
+git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>revert-root-object
+gh<span class="w"> </span>pr<span class="w"> </span>create<span class="w"> </span>--fill
+gh<span class="w"> </span>pr<span class="w"> </span>checks<span class="w"> </span>--watch
+gh<span class="w"> </span>pr<span class="w"> </span>merge<span class="w"> </span>--squash<span class="w"> </span>--delete-branch
+</code></pre></div>
+<p>The dev plan shows the change reversed (<code>"index.htm" -&gt; "index.html"</code>). The prod plan shows no changes, because prod never left the original state. Approve or reject prod. Both leave it correct.</p>
+<p>Reverting restores configuration, not data. A revert can't bring back a database you destroyed, an object that wasn't versioned, or a resource that was replaced and got a new ID. Rolling back an old pipeline run doesn't work either: its plan is stale and Terraform will refuse it, as you saw in lab 103. That's why the habits upstream matter more than the rollback itself: read the plan, keep stateful resources behind versioning and backups, and let a human approve prod.</p>
+<p>If a fix is faster than a revert, ship the fix forward. Both are just commits.</p>
+<h2 id="bluegreen-and-canary-for-this-site">Blue/green and canary, for this site<a class="headerlink" href="#bluegreen-and-canary-for-this-site" title="Permanent link">&para;</a></h2>
+<p>Both strategies exist to make a bad deploy cheap to undo or small in its blast radius. Whether they're worth building depends on how expensive undoing already is.</p>
+<p>For this site, a rollback is a sync of the previous bundle. It takes about as long as the deploy did, and a minute of a broken homepage hurts nobody. That's cheap enough that adding machinery is hard to justify.</p>
+<p>A blue/green version for this site would keep each release under its own prefix in the bucket (<code>releases/v1.1.0/</code>) and point the distribution's origin path at the active one. Cutover is a one-line Terraform change to the origin path, and rollback is changing it back. It costs a little storage, and one honest limit: CloudFront configuration changes take minutes to propagate, so "instant rollback" isn't instant. A CloudFront Function reading the active version from a KeyValueStore can flip faster, at the price of code you now have to own and test.</p>
+<p>A canary version would use CloudFront's continuous deployment feature: a staging distribution receives a percentage of traffic, or only requests carrying a particular header, while everyone else gets the current release. You'd raise the percentage as the metrics hold up, and cut back if they don't. The catch is the metrics. A canary tells you nothing unless something measures error rates or latency on the canary slice and someone, or something, acts on the result. That means monitoring and alarms, which cost money and need maintenance, and traffic high enough for the numbers to mean anything. A site with a handful of visitors can't produce a signal in the canary slice.</p>
+<p>Blue/green earns its cost when the rollback is slow or the deploy isn't atomic: an ECS service replacing running containers, a load balancer shifting target groups, a database migration alongside the code. Canary earns it when you have real traffic, a metric that detects harm automatically, and a failure that would be expensive to hit everyone with. For a static site behind a reviewer's approval, the dev-first pipeline and a fast redeploy of the last good release give you most of the protection at none of the cost. Build the heavier machinery when a real incident shows you the gap.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>release<span class="w"> </span>list<span class="w"> </span>--limit<span class="w"> </span><span class="m">5</span>
+<span class="k">for</span><span class="w"> </span>env<span class="w"> </span><span class="k">in</span><span class="w"> </span>dev<span class="w"> </span>prod<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="nv">url</span><span class="o">=</span><span class="k">$(</span>terraform<span class="w"> </span>-chdir<span class="o">=</span>envs/<span class="nv">$env</span><span class="w"> </span>output<span class="w"> </span>-raw<span class="w"> </span>url<span class="k">)</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$env</span><span class="s2">: </span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$url</span><span class="s2">/version.json"</span><span class="k">)</span><span class="s2">"</span>
+<span class="k">done</span>
+gh<span class="w"> </span>api<span class="w"> </span><span class="s2">"repos/</span><span class="nv">$REPO</span><span class="s2">/rulesets"</span><span class="w"> </span>-q<span class="w"> </span><span class="s1">'.[].name'</span>
+</code></pre></div>
+<p>The release list shows <code>v1.0.0</code>, <code>v1.1.0</code> and <code>v1.2.0</code>. Both environments report <code>v1.1.0</code> after the content rollback, with the same SHA. The ruleset call prints <code>protect-release-tags</code>. The root URL of both environments returns the page again, not an error.</p>
+<h2 id="cleanup">Cleanup<a class="headerlink" href="#cleanup" title="Permanent link">&para;</a></h2>
+<p>This is the end of the track, so remove everything. Order matters: environments first, because they need the state bucket and the roles to exist, then the bootstrap stack, then the bucket.</p>
+<div class="highlight"><pre><span></span><code>terraform<span class="w"> </span>-chdir<span class="o">=</span>envs/prod<span class="w"> </span>destroy
+terraform<span class="w"> </span>-chdir<span class="o">=</span>envs/dev<span class="w"> </span>destroy
+terraform<span class="w"> </span>-chdir<span class="o">=</span>bootstrap<span class="w"> </span>destroy<span class="w"> </span>-var<span class="w"> </span><span class="s2">"github_repo=</span><span class="nv">$REPO</span><span class="s2">"</span><span class="w"> </span>-var<span class="w"> </span><span class="s2">"state_bucket=</span><span class="nv">$STATE_BUCKET</span><span class="s2">"</span>
+</code></pre></div>
+<p>If anything else in the account uses the GitHub OIDC provider, remove <code>aws_iam_openid_connect_provider.github</code> from the state with <code>terraform state rm</code> before the destroy instead of deleting it.</p>
+<p>The state bucket is versioned, so emptying it takes deleting every version and delete marker before the bucket itself:</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span>kind<span class="w"> </span><span class="k">in</span><span class="w"> </span>Versions<span class="w"> </span>DeleteMarkers<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span>aws<span class="w"> </span>s3api<span class="w"> </span>list-object-versions<span class="w"> </span>--bucket<span class="w"> </span><span class="s2">"</span><span class="nv">$STATE_BUCKET</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--query<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">kind</span><span class="si">}</span><span class="s2">[].[Key,VersionId]"</span><span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>key<span class="w"> </span>version<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$key</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"None"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">continue</span>
+<span class="w">    </span>aws<span class="w"> </span>s3api<span class="w"> </span>delete-object<span class="w"> </span>--bucket<span class="w"> </span><span class="s2">"</span><span class="nv">$STATE_BUCKET</span><span class="s2">"</span><span class="w"> </span>--key<span class="w"> </span><span class="s2">"</span><span class="nv">$key</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>--version-id<span class="w"> </span><span class="s2">"</span><span class="nv">$version</span><span class="s2">"</span><span class="w"> </span>&gt;/dev/null
+<span class="w">  </span><span class="k">done</span>
+<span class="k">done</span>
+aws<span class="w"> </span>s3api<span class="w"> </span>delete-bucket<span class="w"> </span>--bucket<span class="w"> </span><span class="s2">"</span><span class="nv">$STATE_BUCKET</span><span class="s2">"</span>
+</code></pre></div>
+<p>Last, delete the repository, which takes its environments, variables and releases with it:</p>
+<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>auth<span class="w"> </span>refresh<span class="w"> </span>-s<span class="w"> </span>delete_repo
+gh<span class="w"> </span>repo<span class="w"> </span>delete<span class="w"> </span><span class="s2">"</span><span class="nv">$REPO</span><span class="s2">"</span><span class="w"> </span>--yes
+</code></pre></div>
+<h2 id="going-further">Going further<a class="headerlink" href="#going-further" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Add a smoke test job to <code>_site.yml</code> that fetches <code>version.json</code> after the sync and fails if the tag doesn't match.</li>
+<li>Generate the next version number from Conventional Commit messages instead of choosing it by hand.</li>
+<li>Build the origin-path blue/green variant for this site and compare its rollback time to a redeploy.</li>
+<li>Replace the <code>package</code> job's <code>gh release create</code> with a signed, attested bundle using <code>actions/attest-build-provenance</code>, and verify it in <code>_site.yml</code> before the sync.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

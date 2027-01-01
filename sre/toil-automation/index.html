@@ -1,0 +1,3954 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+        <meta name="author" content="Jon Price <jon@jonprice.io>">
+      
+      
+        <link rel="canonical" href="https://jon-the-dev.github.io/cloud-engineering-guides/sre/toil-automation/">
+      
+      
+        <link rel="prev" href="../incident-response/">
+      
+      
+        <link rel="next" href="../oncall-practices/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Toil Reduction and Automation - Cloud Engineering Labs</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="green" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#toil-reduction-and-automation" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Cloud Engineering Labs" class="md-header__button md-logo" aria-label="Cloud Engineering Labs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Cloud Engineering Labs
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Toil Reduction and Automation
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jon-the-dev/cloud-engineering-guides" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jon-the-dev/cloud-engineering-guides
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/prerequisites/" class="md-tabs__link">
+          
+  
+  
+  Start here
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../terraform/" class="md-tabs__link">
+          
+  
+  
+  Terraform
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../AWS/" class="md-tabs__link">
+          
+  
+  
+  AWS
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Azure/" class="md-tabs__link">
+          
+  
+  
+  Azure
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../DevOps/" class="md-tabs__link">
+          
+  
+  
+  DevOps
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Containers/" class="md-tabs__link">
+          
+  
+  
+  Containers
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../SRE/" class="md-tabs__link">
+          
+  
+  
+  SRE
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Resources/" class="md-tabs__link">
+          
+  
+  
+  Resources
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Cloud Engineering Labs" class="md-nav__button md-logo" aria-label="Cloud Engineering Labs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Cloud Engineering Labs
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jon-the-dev/cloud-engineering-guides" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jon-the-dev/cloud-engineering-guides
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/prerequisites/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prerequisites
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/lab-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How labs work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terraform
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Terraform
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terraform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-101-first-apply/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-101: First apply
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-102-providers-versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-102: Providers and version pinning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-103-variables-outputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-103: Variables, outputs and locals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-104-remote-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-104: Remote state
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-105-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-105: Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-201-environments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-201: Environments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-202-tagging-naming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-202: Tagging and naming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-203-testing-scanning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-203: Testing and scanning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-204-refactoring-drift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-204: Refactoring and drift
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-205-secrets-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-205: Secrets and state
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    AWS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS track
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-101-account-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-101: Account setup and guardrails
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-102-iam-roles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-102: IAM roles and least privilege
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-103-vpc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-103: VPC networking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-104-compute-user-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-104: Compute with user data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-105-secrets-config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-105: Secrets and configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-106-dns-tls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-106: DNS and TLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/AWS100/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS 100 practice tickets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/AWS200/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS 200 practice tickets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Azure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Azure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Azure/Azure100/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure 100 Labs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Azure/Azure200/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure 200 Labs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Azure/AzureMonitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure Monitoring
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DevOps
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    DevOps
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DevOps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DevOps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CICD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CI/CD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cicd/cicd-101-first-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-101: First pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cicd/cicd-102-oidc-to-aws/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-102: OIDC to AWS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cicd/cicd-103-plan-apply/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-103: Plan on PR, apply on merge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cicd/cicd-104-environment-promotion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-104: Environment promotion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cicd/cicd-105-releases-rollback/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-105: Releases and rollback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/CICDplatforms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CI/CD Platforms
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/Immutable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Immutable infrastructure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/Packer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-101: Bake an AMI with Packer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/pkr-102-azure-image/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-102: Bake an Azure image with Packer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/pkr-103-gcp-image/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-103: Bake a Google Cloud image with Packer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/pkr-104-multi-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-104: One template, three clouds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/pkr-201-ami-lifecycle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-201: AMI lifecycle on AWS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/ConfigMgmt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config Mgmt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Databases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Databases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Containers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Containers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Containers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Containers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../containers/ctr-101-build-and-run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CTR-101: Build and run an image
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../containers/ctr-102-scan-and-ship/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CTR-102: Scan and ship
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../containers/ctr-103-ecs-fargate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CTR-103: Run on ECS Fargate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../containers/kube-labs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kubernetes: where to go next
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SRE
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    SRE
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../SRE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Site Reliability Engineering (SRE)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ops-101-dashboard-alarm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OPS-101: Dashboard and alarm as code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ops-102-runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OPS-102: Write a runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ops-103-game-day/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OPS-103: Game day
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slo-error-budgets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SLOs and Error Budgets - Tips &amp; Tricks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../monitoring-alerting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monitoring and Alerting Best Practices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../incident-response/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Incident Response - Tips &amp; Tricks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Toil Reduction and Automation
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Toil Reduction and Automation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-toil" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is Toil?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What is Toil?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#characteristics-of-toil" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Characteristics of Toil
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-is-not-toil" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is NOT Toil?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#measuring-toil" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Measuring Toil
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Measuring Toil">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#track-your-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Track Your Time
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#toil-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Toil Metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#toil-dashboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Toil Dashboard
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#automation-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automation Strategy
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Automation Strategy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#automation-hierarchy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automation Hierarchy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#automation-roi-calculator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automation ROI Calculator
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#prioritizing-automation-projects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prioritizing Automation Projects
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#automation-best-practices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automation Best Practices
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Automation Best Practices">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#start-small-iterate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start Small, Iterate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#make-automation-observable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Make Automation Observable
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build-safety-into-automation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build Safety into Automation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#idempotent-automation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Idempotent Automation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-toil-reduction-patterns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common Toil Reduction Patterns
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Common Toil Reduction Patterns">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-self-service-portals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Self-Service Portals
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-automated-remediation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Automated Remediation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-chatops-for-common-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. ChatOps for Common Tasks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-infrastructure-as-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Infrastructure as Code
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-automated-testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Automated Testing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#toil-reduction-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Toil Reduction Workflow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#key-takeaways" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key Takeaways
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../oncall-practices/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Call Best Practices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resources
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Resources
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Resources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Patterns/Serverless/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Serverless
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-toil" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is Toil?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What is Toil?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#characteristics-of-toil" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Characteristics of Toil
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-is-not-toil" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is NOT Toil?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#measuring-toil" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Measuring Toil
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Measuring Toil">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#track-your-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Track Your Time
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#toil-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Toil Metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#toil-dashboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Toil Dashboard
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#automation-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automation Strategy
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Automation Strategy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#automation-hierarchy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automation Hierarchy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#automation-roi-calculator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automation ROI Calculator
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#prioritizing-automation-projects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prioritizing Automation Projects
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#automation-best-practices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automation Best Practices
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Automation Best Practices">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#start-small-iterate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start Small, Iterate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#make-automation-observable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Make Automation Observable
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build-safety-into-automation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build Safety into Automation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#idempotent-automation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Idempotent Automation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-toil-reduction-patterns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common Toil Reduction Patterns
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Common Toil Reduction Patterns">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-self-service-portals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Self-Service Portals
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-automated-remediation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Automated Remediation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-chatops-for-common-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. ChatOps for Common Tasks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-infrastructure-as-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Infrastructure as Code
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-automated-testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Automated Testing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#toil-reduction-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Toil Reduction Workflow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#key-takeaways" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key Takeaways
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="toil-reduction-and-automation">Toil Reduction and Automation<a class="headerlink" href="#toil-reduction-and-automation" title="Permanent link">&para;</a></h1>
+<div class="toc">
+<ul>
+<li><a href="#toil-reduction-and-automation">Toil Reduction and Automation</a><ul>
+<li><a href="#what-is-toil">What is Toil?</a><ul>
+<li><a href="#characteristics-of-toil">Characteristics of Toil</a></li>
+<li><a href="#what-is-not-toil">What is NOT Toil?</a></li>
+</ul>
+</li>
+<li><a href="#measuring-toil">Measuring Toil</a><ul>
+<li><a href="#track-your-time">Track Your Time</a></li>
+<li><a href="#toil-metrics">Toil Metrics</a></li>
+<li><a href="#toil-dashboard">Toil Dashboard</a></li>
+</ul>
+</li>
+<li><a href="#automation-strategy">Automation Strategy</a><ul>
+<li><a href="#automation-hierarchy">Automation Hierarchy</a></li>
+<li><a href="#automation-roi-calculator">Automation ROI Calculator</a></li>
+<li><a href="#prioritizing-automation-projects">Prioritizing Automation Projects</a></li>
+</ul>
+</li>
+<li><a href="#automation-best-practices">Automation Best Practices</a><ul>
+<li><a href="#start-small-iterate">Start Small, Iterate</a></li>
+<li><a href="#make-automation-observable">Make Automation Observable</a></li>
+<li><a href="#build-safety-into-automation">Build Safety into Automation</a></li>
+<li><a href="#idempotent-automation">Idempotent Automation</a></li>
+</ul>
+</li>
+<li><a href="#common-toil-reduction-patterns">Common Toil Reduction Patterns</a><ul>
+<li><a href="#1-self-service-portals">1. Self-Service Portals</a></li>
+<li><a href="#2-automated-remediation">2. Automated Remediation</a></li>
+<li><a href="#3-chatops-for-common-tasks">3. ChatOps for Common Tasks</a></li>
+<li><a href="#4-infrastructure-as-code">4. Infrastructure as Code</a></li>
+<li><a href="#5-automated-testing">5. Automated Testing</a></li>
+</ul>
+</li>
+<li><a href="#toil-reduction-workflow">Toil Reduction Workflow</a></li>
+<li><a href="#key-takeaways">Key Takeaways</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<h2 id="what-is-toil">What is Toil?<a class="headerlink" href="#what-is-toil" title="Permanent link">&para;</a></h2>
+<p><strong>Google's Definition:</strong></p>
+<blockquote>
+<p>Toil is the kind of work tied to running a production service that tends to be manual, repetitive, automatable, tactical, devoid of enduring value, and that scales linearly as a service grows.</p>
+</blockquote>
+<h3 id="characteristics-of-toil">Characteristics of Toil<a class="headerlink" href="#characteristics-of-toil" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Characteristic</th>
+<th>What it means</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Manual</strong></td>
+<td>Requires human intervention</td>
+<td>Manually restarting crashed services</td>
+</tr>
+<tr>
+<td><strong>Repetitive</strong></td>
+<td>Done over and over</td>
+<td>Weekly log cleanup</td>
+</tr>
+<tr>
+<td><strong>Automatable</strong></td>
+<td>Could be done by a machine</td>
+<td>Deploying the same service 10 times</td>
+</tr>
+<tr>
+<td><strong>Tactical</strong></td>
+<td>Interrupt-driven, reactive</td>
+<td>Responding to the same alert repeatedly</td>
+</tr>
+<tr>
+<td><strong>No enduring value</strong></td>
+<td>Leaves things in same state</td>
+<td>Temporary workarounds</td>
+</tr>
+<tr>
+<td><strong>Scales linearly</strong></td>
+<td>More load = more work</td>
+<td>Manual user provisioning</td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-is-not-toil">What is NOT Toil?<a class="headerlink" href="#what-is-not-toil" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>✅ NOT toil:
+<span class="k">-</span><span class="w"> </span>Writing code
+<span class="k">-</span><span class="w"> </span>Engineering/design work
+<span class="k">-</span><span class="w"> </span>Strategic planning
+<span class="k">-</span><span class="w"> </span>Improving automation
+<span class="k">-</span><span class="w"> </span>Learning new skills
+<span class="k">-</span><span class="w"> </span>One-time project work
+<span class="k">-</span><span class="w"> </span>Incident response (if different each time)
+
+❌ IS toil:
+<span class="k">-</span><span class="w"> </span>Manually running the same script every day
+<span class="k">-</span><span class="w"> </span>Copy-pasting config files
+<span class="k">-</span><span class="w"> </span>Clicking through UI wizards repeatedly
+<span class="k">-</span><span class="w"> </span>Manually scaling resources
+<span class="k">-</span><span class="w"> </span>Running the same SQL queries
+<span class="k">-</span><span class="w"> </span>Manual log analysis for known patterns
+</code></pre></div>
+<h2 id="measuring-toil">Measuring Toil<a class="headerlink" href="#measuring-toil" title="Permanent link">&para;</a></h2>
+<h3 id="track-your-time">Track Your Time<a class="headerlink" href="#track-your-time" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Example: Weekly toil tracking</span>
+<span class="n">toil_categories</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"manual_deployments"</span><span class="p">:</span> <span class="mf">4.5</span><span class="p">,</span>  <span class="c1"># hours</span>
+    <span class="s2">"log_analysis"</span><span class="p">:</span> <span class="mf">3.0</span><span class="p">,</span>
+    <span class="s2">"user_provisioning"</span><span class="p">:</span> <span class="mf">2.5</span><span class="p">,</span>
+    <span class="s2">"alert_ack_without_action"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span>
+    <span class="s2">"manual_scaling"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">,</span>
+    <span class="s2">"password_resets"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
+    <span class="s2">"config_updates"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="n">total_toil</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">toil_categories</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>  <span class="c1"># 16 hours</span>
+<span class="n">total_work_hours</span> <span class="o">=</span> <span class="mi">40</span>
+<span class="n">toil_percentage</span> <span class="o">=</span> <span class="p">(</span><span class="n">total_toil</span> <span class="o">/</span> <span class="n">total_work_hours</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>  <span class="c1"># 40%</span>
+
+<span class="c1"># Google's target: Keep toil &lt; 50%</span>
+<span class="c1"># Elite SRE teams: Keep toil &lt; 30%</span>
+</code></pre></div>
+<h3 id="toil-metrics">Toil Metrics<a class="headerlink" href="#toil-metrics" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="nt">metrics_to_track</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">toil_hours_per_week</span><span class="p">:</span><span class="w"> </span><span class="s">"Total</span><span class="nv"> </span><span class="s">hours</span><span class="nv"> </span><span class="s">spent</span><span class="nv"> </span><span class="s">on</span><span class="nv"> </span><span class="s">toil"</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">toil_percentage</span><span class="p">:</span><span class="w"> </span><span class="s">"Toil</span><span class="nv"> </span><span class="s">as</span><span class="nv"> </span><span class="s">%</span><span class="nv"> </span><span class="s">of</span><span class="nv"> </span><span class="s">total</span><span class="nv"> </span><span class="s">work</span><span class="nv"> </span><span class="s">time"</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">toil_by_category</span><span class="p">:</span><span class="w"> </span><span class="s">"Where</span><span class="nv"> </span><span class="s">is</span><span class="nv"> </span><span class="s">toil</span><span class="nv"> </span><span class="s">concentrated?"</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">toil_trend</span><span class="p">:</span><span class="w"> </span><span class="s">"Is</span><span class="nv"> </span><span class="s">toil</span><span class="nv"> </span><span class="s">increasing</span><span class="nv"> </span><span class="s">or</span><span class="nv"> </span><span class="s">decreasing?"</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">automation_roi</span><span class="p">:</span><span class="w"> </span><span class="s">"Hours</span><span class="nv"> </span><span class="s">saved</span><span class="nv"> </span><span class="s">by</span><span class="nv"> </span><span class="s">automation</span><span class="nv"> </span><span class="s">projects"</span>
+</code></pre></div>
+<h3 id="toil-dashboard">Toil Dashboard<a class="headerlink" href="#toil-dashboard" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>┌─────────────────────────────────────────────────────┐
+│ TOIL DASHBOARD - Q1 2024                            │
+├─────────────────────────────────────────────────────┤
+│ Current Toil: 35% (14 hrs/week)  Target: &lt;30%       │
+│ Trend: ↓ Down 5% from last quarter                  │
+│                                                      │
+│ TOP TOIL SOURCES:                                   │
+│ 1. Manual deployments        4.5 hrs  [█████████  ]│
+│ 2. Log analysis              3.0 hrs  [██████     ]│
+│ 3. User provisioning         2.5 hrs  [█████      ]│
+│ 4. Alert acknowledgment      2.0 hrs  [████       ]│
+│ 5. Manual scaling            1.5 hrs  [███        ]│
+│                                                      │
+│ AUTOMATION IMPACT:                                  │
+│ - Certificate renewal automation: -3 hrs/week       │
+│ - Self-service user onboarding: -2 hrs/week         │
+│ - Auto-scaling implementation: -1.5 hrs/week        │
+│                                                      │
+│ IN PROGRESS:                                        │
+│ - Automated deployment pipeline (est. -4 hrs/week)  │
+│ - Structured logging + dashboards (est. -2 hrs/week)│
+└─────────────────────────────────────────────────────┘
+</code></pre></div>
+<h2 id="automation-strategy">Automation Strategy<a class="headerlink" href="#automation-strategy" title="Permanent link">&para;</a></h2>
+<h3 id="automation-hierarchy">Automation Hierarchy<a class="headerlink" href="#automation-hierarchy" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Level 0: No automation (100% manual)
+    ↓
+Level 1: Documentation (runbook exists)
+    ↓
+Level 2: Semi-automated (script exists, run manually)
+    ↓
+Level 3: Automated execution (triggered manually)
+    ↓
+Level 4: Fully automated (triggered automatically)
+    ↓
+Level 5: Self-healing (detects issues and auto-remediates)
+</code></pre></div>
+<h3 id="automation-roi-calculator">Automation ROI Calculator<a class="headerlink" href="#automation-roi-calculator" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">calculate_automation_roi</span><span class="p">(</span>
+    <span class="n">task_frequency_per_week</span><span class="p">,</span>
+    <span class="n">time_per_task_minutes</span><span class="p">,</span>
+    <span class="n">time_to_automate_hours</span><span class="p">,</span>
+    <span class="n">maintenance_hours_per_month</span><span class="o">=</span><span class="mi">0</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Calculate ROI for automation project</span>
+<span class="sd">    """</span>
+    <span class="c1"># Weekly time saved</span>
+    <span class="n">weekly_savings_hours</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">task_frequency_per_week</span> <span class="o">*</span> <span class="n">time_per_task_minutes</span>
+    <span class="p">)</span> <span class="o">/</span> <span class="mi">60</span>
+
+    <span class="c1"># Monthly time saved</span>
+    <span class="n">monthly_savings</span> <span class="o">=</span> <span class="n">weekly_savings_hours</span> <span class="o">*</span> <span class="mi">4</span>
+
+    <span class="c1"># Annual time saved</span>
+    <span class="n">annual_savings</span> <span class="o">=</span> <span class="n">monthly_savings</span> <span class="o">*</span> <span class="mi">12</span>
+
+    <span class="c1"># Account for maintenance</span>
+    <span class="n">annual_maintenance</span> <span class="o">=</span> <span class="n">maintenance_hours_per_month</span> <span class="o">*</span> <span class="mi">12</span>
+    <span class="n">net_annual_savings</span> <span class="o">=</span> <span class="n">annual_savings</span> <span class="o">-</span> <span class="n">annual_maintenance</span>
+
+    <span class="c1"># Break-even point</span>
+    <span class="n">break_even_weeks</span> <span class="o">=</span> <span class="n">time_to_automate_hours</span> <span class="o">/</span> <span class="n">weekly_savings_hours</span>
+
+    <span class="c1"># 2-year ROI</span>
+    <span class="n">two_year_roi</span> <span class="o">=</span> <span class="p">(</span><span class="n">net_annual_savings</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)</span> <span class="o">-</span> <span class="n">time_to_automate_hours</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"weekly_savings_hours"</span><span class="p">:</span> <span class="n">weekly_savings_hours</span><span class="p">,</span>
+        <span class="s2">"annual_savings_hours"</span><span class="p">:</span> <span class="n">net_annual_savings</span><span class="p">,</span>
+        <span class="s2">"break_even_weeks"</span><span class="p">:</span> <span class="n">break_even_weeks</span><span class="p">,</span>
+        <span class="s2">"two_year_roi_hours"</span><span class="p">:</span> <span class="n">two_year_roi</span><span class="p">,</span>
+        <span class="s2">"automate"</span><span class="p">:</span> <span class="n">two_year_roi</span> <span class="o">&gt;</span> <span class="mi">0</span>
+    <span class="p">}</span>
+
+
+<span class="c1"># Example: Should we automate certificate renewal?</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">calculate_automation_roi</span><span class="p">(</span>
+    <span class="n">task_frequency_per_week</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>    <span class="c1"># 5 times per week</span>
+    <span class="n">time_per_task_minutes</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>     <span class="c1"># 30 min each time</span>
+    <span class="n">time_to_automate_hours</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span>    <span class="c1"># Will take 2 days to automate</span>
+    <span class="n">maintenance_hours_per_month</span><span class="o">=</span><span class="mi">1</span> <span class="c1"># 1 hour/month to maintain</span>
+<span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Break even in: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'break_even_weeks'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> weeks"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"2-year ROI: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'two_year_roi_hours'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> hours saved"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Recommendation: </span><span class="si">{</span><span class="s1">'AUTOMATE'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">result</span><span class="p">[</span><span class="s1">'automate'</span><span class="p">]</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'KEEP MANUAL'</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="c1"># Output:</span>
+<span class="c1"># Break even in: 6.4 weeks</span>
+<span class="c1"># 2-year ROI: 200 hours saved</span>
+<span class="c1"># Recommendation: AUTOMATE</span>
+</code></pre></div>
+<h3 id="prioritizing-automation-projects">Prioritizing Automation Projects<a class="headerlink" href="#prioritizing-automation-projects" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">automation_candidates</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">{</span>
+        <span class="s2">"task"</span><span class="p">:</span> <span class="s2">"Certificate renewal"</span><span class="p">,</span>
+        <span class="s2">"runs_per_week"</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span>
+        <span class="s2">"time_per_task"</span><span class="p">:</span> <span class="mi">30</span><span class="p">,</span>  <span class="c1"># minutes</span>
+        <span class="s2">"pain_level"</span><span class="p">:</span> <span class="mi">8</span><span class="p">,</span>      <span class="c1"># 1-10 scale</span>
+        <span class="s2">"error_prone"</span><span class="p">:</span> <span class="mi">9</span><span class="p">,</span>     <span class="c1"># 1-10 scale</span>
+        <span class="s2">"time_to_automate"</span><span class="p">:</span> <span class="mi">16</span>  <span class="c1"># hours</span>
+    <span class="p">},</span>
+    <span class="p">{</span>
+        <span class="s2">"task"</span><span class="p">:</span> <span class="s2">"Database backup verification"</span><span class="p">,</span>
+        <span class="s2">"runs_per_week"</span><span class="p">:</span> <span class="mi">7</span><span class="p">,</span>   <span class="c1"># once a day</span>
+        <span class="s2">"time_per_task"</span><span class="p">:</span> <span class="mi">15</span><span class="p">,</span>
+        <span class="s2">"pain_level"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span>
+        <span class="s2">"error_prone"</span><span class="p">:</span> <span class="mi">7</span><span class="p">,</span>
+        <span class="s2">"time_to_automate"</span><span class="p">:</span> <span class="mi">8</span>
+    <span class="p">},</span>
+    <span class="c1"># ... more tasks</span>
+<span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">prioritize_automation</span><span class="p">(</span><span class="n">tasks</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Score each task for automation priority"""</span>
+    <span class="n">scored_tasks</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">tasks</span><span class="p">:</span>
+        <span class="c1"># Calculate weekly time spent, in hours</span>
+        <span class="n">weekly_time</span> <span class="o">=</span> <span class="n">task</span><span class="p">[</span><span class="s2">"runs_per_week"</span><span class="p">]</span> <span class="o">*</span> <span class="n">task</span><span class="p">[</span><span class="s2">"time_per_task"</span><span class="p">]</span> <span class="o">/</span> <span class="mi">60</span>
+
+        <span class="c1"># Composite score</span>
+        <span class="n">score</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">weekly_time</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span>           <span class="c1"># Time savings (2x weight)</span>
+            <span class="n">task</span><span class="p">[</span><span class="s2">"pain_level"</span><span class="p">]</span> <span class="o">+</span>        <span class="c1"># How annoying is it?</span>
+            <span class="n">task</span><span class="p">[</span><span class="s2">"error_prone"</span><span class="p">]</span> <span class="o">+</span>       <span class="c1"># How risky is manual?</span>
+            <span class="o">-</span><span class="n">task</span><span class="p">[</span><span class="s2">"time_to_automate"</span><span class="p">]</span><span class="o">/</span><span class="mi">10</span> <span class="c1"># Implementation cost</span>
+        <span class="p">)</span>
+
+        <span class="n">scored_tasks</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="o">**</span><span class="n">task</span><span class="p">,</span>
+            <span class="s2">"score"</span><span class="p">:</span> <span class="n">score</span><span class="p">,</span>
+            <span class="s2">"weekly_hours"</span><span class="p">:</span> <span class="n">weekly_time</span>
+        <span class="p">})</span>
+
+    <span class="c1"># Sort by score</span>
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">scored_tasks</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="s2">"score"</span><span class="p">],</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+
+<span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">prioritize_automation</span><span class="p">(</span><span class="n">automation_candidates</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">task</span><span class="p">[</span><span class="s1">'task'</span><span class="p">]</span><span class="si">}</span><span class="s2">: score </span><span class="si">{</span><span class="n">task</span><span class="p">[</span><span class="s1">'score'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">task</span><span class="p">[</span><span class="s1">'weekly_hours'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> h/week"</span><span class="p">)</span>
+
+<span class="c1"># Output:</span>
+<span class="c1"># Certificate renewal: score 20.4, 2.50 h/week</span>
+<span class="c1"># Database backup verification: score 13.7, 1.75 h/week</span>
+</code></pre></div>
+<p>A tested runbook is the usual starting point for automation: each step that's always the same command is a candidate. <a href="../ops-102-runbook/">OPS-102</a> writes one.</p>
+<h2 id="automation-best-practices">Automation Best Practices<a class="headerlink" href="#automation-best-practices" title="Permanent link">&para;</a></h2>
+<h3 id="start-small-iterate">Start Small, Iterate<a class="headerlink" href="#start-small-iterate" title="Permanent link">&para;</a></h3>
+<p><strong>❌ Don't:</strong></p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Try to build the perfect automation from day 1</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">fully_automated_deployment_with_ai_and_ml_and_blockchain</span><span class="p">():</span>
+    <span class="c1"># 6 months of development</span>
+    <span class="c1"># Never actually finishes</span>
+    <span class="c1"># Meanwhile, still doing manual deployments</span>
+    <span class="k">pass</span>
+</code></pre></div>
+<p><strong>✅ Do:</strong></p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Week 1: Basic script</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">deploy_v1</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Simple script that automates the deployment steps"""</span>
+    <span class="n">run</span><span class="p">(</span><span class="s2">"git pull"</span><span class="p">)</span>
+    <span class="n">run</span><span class="p">(</span><span class="s2">"./build.sh"</span><span class="p">)</span>
+    <span class="n">run</span><span class="p">(</span><span class="s2">"./deploy.sh"</span><span class="p">)</span>
+
+<span class="c1"># Week 2: Add safety checks</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">deploy_v2</span><span class="p">():</span>
+    <span class="n">ensure_tests_pass</span><span class="p">()</span>
+    <span class="n">ensure_on_correct_branch</span><span class="p">()</span>
+    <span class="n">deploy_v1</span><span class="p">()</span>
+    <span class="n">verify_health_check</span><span class="p">()</span>
+
+<span class="c1"># Week 3: Add rollback capability</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">deploy_v3</span><span class="p">():</span>
+    <span class="n">previous_version</span> <span class="o">=</span> <span class="n">get_current_version</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">deploy_v2</span><span class="p">()</span>
+    <span class="k">except</span> <span class="n">DeploymentError</span><span class="p">:</span>
+        <span class="n">rollback</span><span class="p">(</span><span class="n">previous_version</span><span class="p">)</span>
+
+<span class="c1"># Month 2: CI/CD integration</span>
+<span class="c1"># Month 3: Canary deployments</span>
+<span class="c1"># Month 4: Automated rollback on metrics</span>
+</code></pre></div>
+<h3 id="make-automation-observable">Make Automation Observable<a class="headerlink" href="#make-automation-observable" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Bad: Silent automation</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">cleanup_old_logs</span><span class="p">():</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">"rm -rf /var/log/*.old"</span><span class="p">)</span>
+
+<span class="c1"># Good: Observable automation</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">cleanup_old_logs</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Clean old logs and track metrics"""</span>
+    <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="n">log_dir</span> <span class="o">=</span> <span class="s2">"/var/log"</span>
+
+    <span class="c1"># Find old logs</span>
+    <span class="n">old_logs</span> <span class="o">=</span> <span class="n">find_files</span><span class="p">(</span><span class="n">log_dir</span><span class="p">,</span> <span class="n">pattern</span><span class="o">=</span><span class="s2">"*.old"</span><span class="p">)</span>
+
+    <span class="c1"># Track what we're doing</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Found </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">old_logs</span><span class="p">)</span><span class="si">}</span><span class="s2"> old log files to delete"</span><span class="p">)</span>
+
+    <span class="c1"># Delete and track</span>
+    <span class="n">deleted_count</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">deleted_bytes</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">for</span> <span class="n">log_file</span> <span class="ow">in</span> <span class="n">old_logs</span><span class="p">:</span>
+        <span class="n">size</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">log_file</span><span class="p">)</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">log_file</span><span class="p">)</span>
+        <span class="n">deleted_count</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">deleted_bytes</span> <span class="o">+=</span> <span class="n">size</span>
+
+    <span class="n">duration</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span>
+
+    <span class="c1"># Emit metrics</span>
+    <span class="n">metrics</span><span class="o">.</span><span class="n">gauge</span><span class="p">(</span><span class="s2">"log_cleanup.files_deleted"</span><span class="p">,</span> <span class="n">deleted_count</span><span class="p">)</span>
+    <span class="n">metrics</span><span class="o">.</span><span class="n">gauge</span><span class="p">(</span><span class="s2">"log_cleanup.bytes_freed"</span><span class="p">,</span> <span class="n">deleted_bytes</span><span class="p">)</span>
+    <span class="n">metrics</span><span class="o">.</span><span class="n">timing</span><span class="p">(</span><span class="s2">"log_cleanup.duration_seconds"</span><span class="p">,</span> <span class="n">duration</span><span class="p">)</span>
+
+    <span class="c1"># Log results</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Cleanup complete: </span><span class="si">{</span><span class="n">deleted_count</span><span class="si">}</span><span class="s2"> files, "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">deleted_bytes</span><span class="o">/</span><span class="mi">1024</span><span class="o">/</span><span class="mi">1024</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> MB freed in </span><span class="si">{</span><span class="n">duration</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">s"</span>
+    <span class="p">)</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"files_deleted"</span><span class="p">:</span> <span class="n">deleted_count</span><span class="p">,</span>
+        <span class="s2">"bytes_freed"</span><span class="p">:</span> <span class="n">deleted_bytes</span><span class="p">,</span>
+        <span class="s2">"duration_seconds"</span><span class="p">:</span> <span class="n">duration</span>
+    <span class="p">}</span>
+</code></pre></div>
+<h3 id="build-safety-into-automation">Build Safety into Automation<a class="headerlink" href="#build-safety-into-automation" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Automation safety checklist</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SafeAutomation</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Framework for safe automation"""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">operation_name</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">operation</span> <span class="o">=</span> <span class="n">operation_name</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dry_run</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"DRY_RUN"</span><span class="p">,</span> <span class="s2">"false"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"true"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">action</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Run action with safety checks"""</span>
+
+        <span class="c1"># 1. Pre-flight checks</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">preflight_checks</span><span class="p">()</span>
+
+        <span class="c1"># 2. Rate limiting</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">check_rate_limit</span><span class="p">()</span>
+
+        <span class="c1"># 3. Dry run mode</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dry_run</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"DRY RUN: Would execute </span><span class="si">{</span><span class="n">action</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">return</span>
+
+        <span class="c1"># 4. Confirm destructive actions</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_destructive</span><span class="p">(</span><span class="n">action</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">require_confirmation</span><span class="p">()</span>
+
+        <span class="c1"># 5. Create backup/snapshot before destructive operations</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_destructive</span><span class="p">(</span><span class="n">action</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">create_backup</span><span class="p">()</span>
+
+        <span class="c1"># 6. Execute with timeout</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">execute_with_timeout</span><span class="p">(</span><span class="n">action</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">TimeoutError</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">action</span><span class="si">}</span><span class="s2"> timed out"</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">handle_timeout</span><span class="p">()</span>
+            <span class="k">raise</span>
+
+        <span class="c1"># 7. Verify success</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">verify_result</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+
+        <span class="c1"># 8. Log for audit trail</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">audit_log</span><span class="p">(</span><span class="n">action</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">result</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_destructive</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">action</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Check if action is destructive"""</span>
+        <span class="n">destructive_keywords</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="s2">"delete"</span><span class="p">,</span> <span class="s2">"remove"</span><span class="p">,</span> <span class="s2">"drop"</span><span class="p">,</span> <span class="s2">"truncate"</span><span class="p">,</span>
+            <span class="s2">"destroy"</span><span class="p">,</span> <span class="s2">"terminate"</span><span class="p">,</span> <span class="s2">"kill"</span>
+        <span class="p">]</span>
+        <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="n">kw</span> <span class="ow">in</span> <span class="n">action</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">kw</span> <span class="ow">in</span> <span class="n">destructive_keywords</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_backup</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Create backup before destructive operation"""</span>
+        <span class="n">timestamp</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
+        <span class="n">backup_id</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"auto_backup_</span><span class="si">{</span><span class="n">timestamp</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Creating safety backup: </span><span class="si">{</span><span class="n">backup_id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="c1"># ... backup logic ...</span>
+</code></pre></div>
+<h3 id="idempotent-automation">Idempotent Automation<a class="headerlink" href="#idempotent-automation" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Bad: Not idempotent - running twice causes problems</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">setup_user</span><span class="p">():</span>
+    <span class="n">create_user</span><span class="p">(</span><span class="s2">"alice"</span><span class="p">)</span>  <span class="c1"># Fails if user exists</span>
+    <span class="n">create_home_directory</span><span class="p">(</span><span class="s2">"/home/alice"</span><span class="p">)</span>
+    <span class="n">set_password</span><span class="p">(</span><span class="s2">"alice"</span><span class="p">,</span> <span class="s2">"temp123"</span><span class="p">)</span>
+
+<span class="c1"># Good: Idempotent - safe to run multiple times</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">setup_user_idempotent</span><span class="p">():</span>
+    <span class="c1"># Check if user exists</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">user_exists</span><span class="p">(</span><span class="s2">"alice"</span><span class="p">):</span>
+        <span class="n">create_user</span><span class="p">(</span><span class="s2">"alice"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Created user alice"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"User alice already exists, skipping creation"</span><span class="p">)</span>
+
+    <span class="c1"># Ensure home directory exists</span>
+    <span class="n">ensure_directory_exists</span><span class="p">(</span><span class="s2">"/home/alice"</span><span class="p">)</span>
+
+    <span class="c1"># Set password only if not already set</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">password_is_set</span><span class="p">(</span><span class="s2">"alice"</span><span class="p">):</span>
+        <span class="n">set_password</span><span class="p">(</span><span class="s2">"alice"</span><span class="p">,</span> <span class="s2">"temp123"</span><span class="p">)</span>
+
+    <span class="c1"># Always ensure correct permissions (idempotent)</span>
+    <span class="n">set_permissions</span><span class="p">(</span><span class="s2">"/home/alice"</span><span class="p">,</span> <span class="n">owner</span><span class="o">=</span><span class="s2">"alice"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"0755"</span><span class="p">)</span>
+
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"User alice setup complete"</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="common-toil-reduction-patterns">Common Toil Reduction Patterns<a class="headerlink" href="#common-toil-reduction-patterns" title="Permanent link">&para;</a></h2>
+<h3 id="1-self-service-portals">1. Self-Service Portals<a class="headerlink" href="#1-self-service-portals" title="Permanent link">&para;</a></h3>
+<p><strong>Problem:</strong> Team spends hours provisioning resources for developers</p>
+<p><strong>Solution:</strong> Build self-service portal</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Before: Manual provisioning (30 min per request, 10 requests/week)</span>
+<span class="c1"># SRE receives ticket → creates database → configures access → notifies requester</span>
+
+<span class="c1"># After: Self-service portal (0 min SRE time, unlimited requests)</span>
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s1">'/api/provision/database'</span><span class="p">,</span> <span class="n">methods</span><span class="o">=</span><span class="p">[</span><span class="s1">'POST'</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">provision_database</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Developers provision their own databases"""</span>
+
+    <span class="c1"># Validate request</span>
+    <span class="n">request_data</span> <span class="o">=</span> <span class="n">validate_request</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">json</span><span class="p">)</span>
+
+    <span class="c1"># Apply guardrails</span>
+    <span class="k">if</span> <span class="n">request_data</span><span class="p">[</span><span class="s1">'size_gb'</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">MAX_DB_SIZE</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">error</span><span class="p">(</span><span class="s2">"Database too large, contact SRE"</span><span class="p">)</span>
+
+    <span class="c1"># Provision automatically</span>
+    <span class="n">database</span> <span class="o">=</span> <span class="n">create_database</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="n">request_data</span><span class="p">[</span><span class="s1">'db_name'</span><span class="p">],</span>
+        <span class="n">size_gb</span><span class="o">=</span><span class="n">request_data</span><span class="p">[</span><span class="s1">'size_gb'</span><span class="p">],</span>
+        <span class="n">owner</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">user</span><span class="p">,</span>
+        <span class="n">environment</span><span class="o">=</span><span class="n">request_data</span><span class="p">[</span><span class="s1">'environment'</span><span class="p">]</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Auto-configure access</span>
+    <span class="n">grant_access</span><span class="p">(</span><span class="n">database</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">user</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="s2">"admin"</span><span class="p">)</span>
+
+    <span class="c1"># Notify</span>
+    <span class="n">send_notification</span><span class="p">(</span>
+        <span class="n">to</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">user</span><span class="p">,</span>
+        <span class="n">subject</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Database </span><span class="si">{</span><span class="n">database</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> is ready!"</span><span class="p">,</span>
+        <span class="n">connection_string</span><span class="o">=</span><span class="n">database</span><span class="o">.</span><span class="n">connection_string</span>
+    <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">success</span><span class="p">(</span><span class="n">database</span><span class="p">)</span>
+
+<span class="c1"># Result: 300 hours/year saved (10 req/week * 30 min * 52 weeks / 60)</span>
+</code></pre></div>
+<h3 id="2-automated-remediation">2. Automated Remediation<a class="headerlink" href="#2-automated-remediation" title="Permanent link">&para;</a></h3>
+<p><strong>Problem:</strong> Same alerts require same manual fixes repeatedly</p>
+<p><strong>Solution:</strong> Auto-remediate known issues</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Pattern: Alert → Auto-remediate → Notify</span>
+
+<span class="n">alert_remediations</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"disk_space_low"</span><span class="p">:</span> <span class="n">auto_cleanup_old_logs</span><span class="p">,</span>
+    <span class="s2">"connection_pool_exhausted"</span><span class="p">:</span> <span class="n">restart_connection_pool</span><span class="p">,</span>
+    <span class="s2">"cache_thrashing"</span><span class="p">:</span> <span class="n">clear_cache</span><span class="p">,</span>
+    <span class="s2">"stuck_worker"</span><span class="p">:</span> <span class="n">restart_worker</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">handle_alert</span><span class="p">(</span><span class="n">alert</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Auto-remediate if known issue, else page human"""</span>
+
+    <span class="n">remediation</span> <span class="o">=</span> <span class="n">alert_remediations</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">alert</span><span class="o">.</span><span class="n">type</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">remediation</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Auto-remediating </span><span class="si">{</span><span class="n">alert</span><span class="o">.</span><span class="n">type</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">remediation</span><span class="p">(</span><span class="n">alert</span><span class="p">)</span>
+
+            <span class="c1"># Verify fix worked</span>
+            <span class="k">if</span> <span class="n">alert</span><span class="o">.</span><span class="n">is_resolved</span><span class="p">():</span>
+                <span class="n">notify_slack</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"✅ Auto-resolved </span><span class="si">{</span><span class="n">alert</span><span class="o">.</span><span class="n">type</span><span class="si">}</span><span class="s2"> on </span><span class="si">{</span><span class="n">alert</span><span class="o">.</span><span class="n">host</span><span class="si">}</span><span class="s2">"</span>
+                <span class="p">)</span>
+                <span class="k">return</span>
+
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Auto-remediation failed: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="c1"># Fall through to paging</span>
+
+    <span class="c1"># Unknown issue or remediation failed - page human</span>
+    <span class="n">page_oncall</span><span class="p">(</span><span class="n">alert</span><span class="p">)</span>
+</code></pre></div>
+<h3 id="3-chatops-for-common-tasks">3. ChatOps for Common Tasks<a class="headerlink" href="#3-chatops-for-common-tasks" title="Permanent link">&para;</a></h3>
+<p><strong>Problem:</strong> Common tasks require SSH'ing to servers, running commands</p>
+<p><strong>Solution:</strong> Expose commands via Slack/chat</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Slack bot for common SRE tasks</span>
+<span class="nd">@slack_bot</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="s1">'/restart-service'</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">restart_service_command</span><span class="p">(</span><span class="n">service_name</span><span class="p">,</span> <span class="n">environment</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Usage: /restart-service user-api production</span>
+<span class="sd">    """</span>
+    <span class="c1"># Verify permissions</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">user_can_restart</span><span class="p">(</span><span class="n">service_name</span><span class="p">,</span> <span class="n">environment</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="n">slack</span><span class="o">.</span><span class="n">user</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"❌ You don't have permission to restart that service"</span>
+
+    <span class="c1"># Safety check</span>
+    <span class="k">if</span> <span class="n">environment</span> <span class="o">==</span> <span class="s2">"production"</span><span class="p">:</span>
+        <span class="n">require_confirmation</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Are you sure you want to restart </span><span class="si">{</span><span class="n">service_name</span><span class="si">}</span><span class="s2"> in PRODUCTION?"</span>
+        <span class="p">)</span>
+
+    <span class="c1"># Execute</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">restart_service</span><span class="p">(</span><span class="n">service_name</span><span class="p">,</span> <span class="n">environment</span><span class="p">)</span>
+
+    <span class="c1"># Report back</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"✅ </span><span class="si">{</span><span class="n">service_name</span><span class="si">}</span><span class="s2"> restarted in </span><span class="si">{</span><span class="n">environment</span><span class="si">}</span><span class="s2">. Health: </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">health</span><span class="si">}</span><span class="s2">"</span>
+
+<span class="c1"># Before: SSH to server, find process, restart, verify (5 min)</span>
+<span class="c1"># After: Type command in Slack (30 seconds)</span>
+</code></pre></div>
+<h3 id="4-infrastructure-as-code">4. Infrastructure as Code<a class="headerlink" href="#4-infrastructure-as-code" title="Permanent link">&para;</a></h3>
+<p><strong>Problem:</strong> Manual infrastructure changes are slow and error-prone</p>
+<p><strong>Solution:</strong> Codify infrastructure</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Before: 30-step runbook to provision new environment</span>
+<span class="c1"># After: terraform apply</span>
+
+<span class="kr">variable</span><span class="w"> </span><span class="nv">"environment"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">type</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">  </span><span class="na">default</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"dev"</span>
+<span class="p">}</span>
+
+<span class="kr">variable</span><span class="w"> </span><span class="nv">"server_count"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">type</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="kt">number</span>
+<span class="w">  </span><span class="na">default</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2</span>
+<span class="p">}</span>
+
+<span class="kr">data</span><span class="w"> </span><span class="nc">"aws_ssm_parameter"</span><span class="w"> </span><span class="nv">"al2023"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"</span>
+<span class="p">}</span>
+
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"aws_instance"</span><span class="w"> </span><span class="nv">"web_server"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">count</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="nv">var.server_count</span>
+<span class="w">  </span><span class="na">ami</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="nv">data.aws_ssm_parameter.al2023.value</span>
+<span class="w">  </span><span class="na">instance_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"t3.micro"</span>
+
+<span class="w">  </span><span class="nb">tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">Name</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"web-${count.index}"</span>
+<span class="w">    </span><span class="na">Environment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.environment</span>
+<span class="w">    </span><span class="na">ManagedBy</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"Terraform"</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="c1">  # Automatically configure on boot</span>
+<span class="w">  </span><span class="na">user_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&lt;-</span><span class="dl">EOT</span>
+<span class="sh">    #!/bin/bash</span>
+<span class="sh">    dnf install -y nginx</span>
+<span class="sh">    systemctl enable --now nginx</span>
+<span class="dl">  EOT</span>
+<span class="p">}</span>
+
+<span class="c1"># Result: Consistent, repeatable, version-controlled infrastructure</span>
+</code></pre></div>
+<h3 id="5-automated-testing">5. Automated Testing<a class="headerlink" href="#5-automated-testing" title="Permanent link">&para;</a></h3>
+<p><strong>Problem:</strong> Manual testing before deployments takes hours</p>
+<p><strong>Solution:</strong> Comprehensive automated testing</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># CI/CD Pipeline</span>
+<span class="nt">pipeline</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">stage</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Unit Tests</span>
+<span class="w">    </span><span class="nt">script</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">npm test</span>
+<span class="w">    </span><span class="nt">duration</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2 min</span>
+
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">stage</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Integration Tests</span>
+<span class="w">    </span><span class="nt">script</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">npm run test:integration</span>
+<span class="w">    </span><span class="nt">duration</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5 min</span>
+
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">stage</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Security Scan</span>
+<span class="w">    </span><span class="nt">script</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">npm audit &amp;&amp; trivy image --exit-code 1 --severity HIGH,CRITICAL app:$GIT_SHA</span>
+<span class="w">    </span><span class="nt">duration</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3 min</span>
+
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">stage</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deploy to Staging</span>
+<span class="w">    </span><span class="nt">script</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./deploy.sh staging</span>
+
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">stage</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Smoke Tests</span>
+<span class="w">    </span><span class="nt">script</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./smoke-tests.sh staging</span>
+<span class="w">    </span><span class="nt">duration</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2 min</span>
+
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">stage</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deploy to Production</span>
+<span class="w">    </span><span class="nt">script</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./deploy.sh production</span>
+<span class="w">    </span><span class="nt">requires</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">manual_approval</span>
+
+<span class="c1"># Before: 2 hours of manual testing per deployment</span>
+<span class="c1"># After: 12 minutes automated, high confidence</span>
+</code></pre></div>
+<h2 id="toil-reduction-workflow">Toil Reduction Workflow<a class="headerlink" href="#toil-reduction-workflow" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="k">1.</span> IDENTIFY TOIL
+   ↓
+   Track time spent on repetitive tasks
+   Categorize and measure
+
+<span class="k">2.</span> PRIORITIZE
+   ↓
+   Calculate ROI
+   Consider: frequency, time, pain level, error-prone
+
+<span class="k">3.</span> AUTOMATE
+   ↓
+   Start simple
+   Build in safety and observability
+   Make it idempotent
+
+<span class="k">4.</span> MEASURE IMPACT
+   ↓
+   Track time saved
+   Monitor automation reliability
+   Gather feedback
+
+<span class="k">5.</span> ITERATE
+   ↓
+   Improve automation based on usage
+   Find new toil sources
+   Repeat
+</code></pre></div>
+<h2 id="key-takeaways">Key Takeaways<a class="headerlink" href="#key-takeaways" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Target: &lt;50% toil</strong> (Google's recommendation, aim for &lt;30%)</li>
+<li><strong>Measure your toil</strong> - Track hours spent on repetitive tasks</li>
+<li><strong>Calculate ROI</strong> - Not everything is worth automating</li>
+<li><strong>Start small, iterate</strong> - Perfect is the enemy of done</li>
+<li><strong>Make automation observable</strong> - Log, metric, alert</li>
+<li><strong>Build in safety</strong> - Dry-run mode, confirmations, backups</li>
+<li><strong>Idempotency</strong> - Safe to run multiple times</li>
+<li><strong>Self-service &gt; tickets</strong> - Empower users to help themselves</li>
+<li><strong>Auto-remediate known issues</strong> - Don't wake humans for known problems</li>
+<li><strong>Continuous improvement</strong> - Toil reduction is never "done"</li>
+</ol>
+<p><strong>Remember:</strong> Every hour spent reducing toil is an investment that pays dividends forever. The best time to automate was yesterday. The second-best time is now.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

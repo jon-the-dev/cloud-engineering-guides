@@ -1,0 +1,3770 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+        <meta name="author" content="Jon Price <jon@jonprice.io>">
+      
+      
+        <link rel="canonical" href="https://jon-the-dev.github.io/cloud-engineering-guides/cicd/cicd-104-environment-promotion/">
+      
+      
+        <link rel="prev" href="../cicd-103-plan-apply/">
+      
+      
+        <link rel="next" href="../cicd-105-releases-rollback/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>CICD-104: Environment promotion - Cloud Engineering Labs</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="green" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#cicd-104-environment-promotion" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Cloud Engineering Labs" class="md-header__button md-logo" aria-label="Cloud Engineering Labs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Cloud Engineering Labs
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              CICD-104: Environment promotion
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jon-the-dev/cloud-engineering-guides" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jon-the-dev/cloud-engineering-guides
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/prerequisites/" class="md-tabs__link">
+          
+  
+  
+  Start here
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../terraform/" class="md-tabs__link">
+          
+  
+  
+  Terraform
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../AWS/" class="md-tabs__link">
+          
+  
+  
+  AWS
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Azure/" class="md-tabs__link">
+          
+  
+  
+  Azure
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../DevOps/" class="md-tabs__link">
+          
+  
+  
+  DevOps
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Containers/" class="md-tabs__link">
+          
+  
+  
+  Containers
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../SRE/" class="md-tabs__link">
+          
+  
+  
+  SRE
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Resources/" class="md-tabs__link">
+          
+  
+  
+  Resources
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Cloud Engineering Labs" class="md-nav__button md-logo" aria-label="Cloud Engineering Labs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Cloud Engineering Labs
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jon-the-dev/cloud-engineering-guides" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jon-the-dev/cloud-engineering-guides
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/prerequisites/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prerequisites
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/lab-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How labs work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terraform
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Terraform
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terraform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-101-first-apply/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-101: First apply
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-102-providers-versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-102: Providers and version pinning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-103-variables-outputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-103: Variables, outputs and locals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-104-remote-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-104: Remote state
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-105-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-105: Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-201-environments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-201: Environments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-202-tagging-naming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-202: Tagging and naming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-203-testing-scanning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-203: Testing and scanning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-204-refactoring-drift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-204: Refactoring and drift
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../terraform/tf-205-secrets-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TF-205: Secrets and state
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    AWS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS track
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-101-account-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-101: Account setup and guardrails
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-102-iam-roles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-102: IAM roles and least privilege
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-103-vpc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-103: VPC networking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-104-compute-user-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-104: Compute with user data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-105-secrets-config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-105: Secrets and configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/aws-106-dns-tls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS-106: DNS and TLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/AWS100/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS 100 practice tickets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AWS/AWS200/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS 200 practice tickets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Azure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Azure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Azure/Azure100/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure 100 Labs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Azure/Azure200/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure 200 Labs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Azure/AzureMonitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Azure Monitoring
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DevOps
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    DevOps
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DevOps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DevOps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CICD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CI/CD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cicd-101-first-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-101: First pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cicd-102-oidc-to-aws/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-102: OIDC to AWS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cicd-103-plan-apply/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-103: Plan on PR, apply on merge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-104: Environment promotion
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-104: Environment promotion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objectives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prerequisites
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cost
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-promotion-means" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What promotion means
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Steps
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Steps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-add-a-deploy-marker-to-the-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Add a deploy marker to the module
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-pass-the-commit-into-the-environments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Pass the commit into the environments
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-create-the-prod-environment-from-dev" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Create the prod environment from dev
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-give-each-environment-its-own-role" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Give each environment its own role
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-create-the-github-environments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Create the GitHub Environments
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-replace-the-workflow-with-a-reusable-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Replace the workflow with a reusable one
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-fix-the-required-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Fix the required checks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-open-the-pull-request-and-read-two-plans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Open the pull request and read two plans
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9-merge-and-promote" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Merge, and promote
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-prove-both-environments-run-the-same-commit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Prove both environments run the same commit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#11-see-the-gate-refuse-a-branch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. See the gate refuse a branch
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cleanup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#going-further" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Going further
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cicd-105-releases-rollback/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CICD-105: Releases and rollback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/CICDplatforms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CI/CD Platforms
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/Immutable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Immutable infrastructure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/Packer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-101: Bake an AMI with Packer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/pkr-102-azure-image/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-102: Bake an Azure image with Packer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/pkr-103-gcp-image/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-103: Bake a Google Cloud image with Packer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/pkr-104-multi-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-104: One template, three clouds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/pkr-201-ami-lifecycle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PKR-201: AMI lifecycle on AWS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devops/ConfigMgmt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config Mgmt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Databases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Databases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Containers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Containers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Containers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Containers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../containers/ctr-101-build-and-run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CTR-101: Build and run an image
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../containers/ctr-102-scan-and-ship/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CTR-102: Scan and ship
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../containers/ctr-103-ecs-fargate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CTR-103: Run on ECS Fargate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../containers/kube-labs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kubernetes: where to go next
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SRE
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    SRE
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../SRE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Site Reliability Engineering (SRE)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/ops-101-dashboard-alarm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OPS-101: Dashboard and alarm as code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/ops-102-runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OPS-102: Write a runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/ops-103-game-day/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OPS-103: Game day
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/slo-error-budgets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SLOs and Error Budgets - Tips &amp; Tricks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/monitoring-alerting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monitoring and Alerting Best Practices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/incident-response/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Incident Response - Tips &amp; Tricks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/toil-automation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Toil Reduction and Automation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sre/oncall-practices/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-Call Best Practices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resources
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Resources
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Resources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Patterns/Serverless/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Serverless
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objectives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prerequisites
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cost
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-promotion-means" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What promotion means
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Steps
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Steps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-add-a-deploy-marker-to-the-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Add a deploy marker to the module
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-pass-the-commit-into-the-environments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Pass the commit into the environments
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-create-the-prod-environment-from-dev" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Create the prod environment from dev
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-give-each-environment-its-own-role" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Give each environment its own role
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-create-the-github-environments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Create the GitHub Environments
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-replace-the-workflow-with-a-reusable-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Replace the workflow with a reusable one
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-fix-the-required-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Fix the required checks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-open-the-pull-request-and-read-two-plans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Open the pull request and read two plans
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9-merge-and-promote" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Merge, and promote
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-prove-both-environments-run-the-same-commit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Prove both environments run the same commit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#11-see-the-gate-refuse-a-branch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. See the gate refuse a branch
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cleanup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#going-further" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Going further
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="cicd-104-environment-promotion">CICD-104: Environment promotion<a class="headerlink" href="#cicd-104-environment-promotion" title="Permanent link">&para;</a></h1>
+<p>You'll build one pipeline that deploys the same commit to dev automatically, then waits for a person to approve before it touches prod. This is the lab the rest of the track exists for. Environment promotion is the practice that lets you ship often without gambling on production.</p>
+<h2 id="objectives">Objectives<a class="headerlink" href="#objectives" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Create GitHub Environments for dev and prod, with required reviewers on prod</li>
+<li>Give each environment its own AWS role, trusted by the environment and nothing else</li>
+<li>Keep environment-specific values in environment variables, not in the code</li>
+<li>Define the deploy once as a reusable workflow and call it for each environment</li>
+<li>Promote one commit from dev to prod and prove both environments run it</li>
+</ul>
+<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../cicd-103-plan-apply/">CICD-103: Plan on PR, apply on merge</a>, finished and working, with dev deployed</li>
+<li><code>jq</code> installed (<code>jq --version</code>)</li>
+<li>A public repository, or a paid GitHub plan. Required reviewers on environments aren't available on private repositories of the free plan</li>
+<li>Code: <a href="https://github.com/jon-the-dev/cloud-engineering-guides/tree/main/labs/cicd/cicd-104-environment-promotion"><code>labs/cicd/cicd-104-environment-promotion</code></a></li>
+</ul>
+<h2 id="cost">Cost<a class="headerlink" href="#cost" title="Permanent link">&para;</a></h2>
+<p>Under $0.01 for the second environment, the same as dev. A private bucket and a CloudFront distribution don't bill by the hour. You pay for storage and requests, and a handful of HTML files rounds to zero.</p>
+<h2 id="what-promotion-means">What promotion means<a class="headerlink" href="#what-promotion-means" title="Permanent link">&para;</a></h2>
+<p>Promotion means the commit that ran in dev is the commit that runs in prod. You don't open a second pull request for prod, you don't rebuild, and you don't cherry-pick. The pipeline takes one commit, applies it to dev, checks it, and then applies the same commit to prod. What differs between environments is configuration (names, state, credentials), never code.</p>
+<p>Four things hold that together, and each one is enforced in a different place:</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answered by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who may deploy to prod?</td>
+<td>Required reviewers on the <code>prod</code> environment</td>
+</tr>
+<tr>
+<td>From which branch?</td>
+<td>The environment's deployment branch policy: <code>main</code> only</td>
+</tr>
+<tr>
+<td>Which AWS role does the job get?</td>
+<td>The role's trust policy, matching the token's <code>environment:</code> subject</td>
+</tr>
+<tr>
+<td>Which resources can that role touch?</td>
+<td>The role's permissions policy and its state key prefix</td>
+</tr>
+</tbody>
+</table>
+<p>The third row is the one people miss. A job that declares <code>environment: prod</code> gets the subject <code>repo:OWNER/REPO:environment:prod</code>, but only after the environment's protection rules pass: the reviewer approved, the branch is allowed. The prod role trusts that subject and no other. So a workflow edit that adds <code>environment: prod</code> still has to get past the reviewer, and a workflow edit that leaves the environment out can't assume the prod role at all. The GitHub gate and the AWS gate are the same gate.</p>
+<p>The plan jobs are the exception, and deliberately. They declare no environment, so approvals don't pause them, and they use the read-only plan role. That lets a reviewer read the prod plan before deciding whether to approve the apply.</p>
+<h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
+<p>These commands use <code>STATE_BUCKET</code> from lab 102. If you opened a new terminal, set it again, along with the repository name:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">STATE_BUCKET</span><span class="o">=</span><span class="s2">"cicd-lab-tfstate-</span><span class="k">$(</span>aws<span class="w"> </span>sts<span class="w"> </span>get-caller-identity<span class="w"> </span>--query<span class="w"> </span>Account<span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span><span class="s2">"</span>
+<span class="nv">OWNER</span><span class="o">=</span><span class="k">$(</span>gh<span class="w"> </span>api<span class="w"> </span>user<span class="w"> </span>-q<span class="w"> </span>.login<span class="k">)</span>
+<span class="nv">REPO</span><span class="o">=</span><span class="s2">"</span><span class="nv">$OWNER</span><span class="s2">/cicd-lab"</span>
+</code></pre></div>
+<h3 id="1-add-a-deploy-marker-to-the-module">1. Add a deploy marker to the module<a class="headerlink" href="#1-add-a-deploy-marker-to-the-module" title="Permanent link">&para;</a></h3>
+<p>To prove both environments run the same commit, the site gets a <code>deployed.json</code> object recording the environment and the commit SHA. Start a branch and add the marker to the module.</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>switch<span class="w"> </span>main<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>pull
+git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>add-prod
+</code></pre></div>
+<p>Append to <code>modules/site/variables.tf</code>:</p>
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>&gt;&gt;<span class="w"> </span>modules/site/variables.tf<span class="w"> </span><span class="s">&lt;&lt;'HCL'</span>
+
+<span class="s">variable "git_sha" {</span>
+<span class="s">  type        = string</span>
+<span class="s">  description = "Commit that produced this deployment, written to deployed.json."</span>
+<span class="s">  default     = "local"</span>
+<span class="s">}</span>
+<span class="s">HCL</span>
+</code></pre></div>
+<p>Append to <code>modules/site/main.tf</code>:</p>
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>&gt;&gt;<span class="w"> </span>modules/site/main.tf<span class="w"> </span><span class="s">&lt;&lt;'HCL'</span>
+
+<span class="s">resource "aws_s3_object" "deployed" {</span>
+<span class="s">  bucket       = aws_s3_bucket.site.id</span>
+<span class="s">  key          = "deployed.json"</span>
+<span class="s">  content_type = "application/json"</span>
+<span class="s">  content = jsonencode({</span>
+<span class="s">    environment = var.environment</span>
+<span class="s">    git_sha     = var.git_sha</span>
+<span class="s">  })</span>
+<span class="s">}</span>
+<span class="s">HCL</span>
+</code></pre></div>
+<p>Every pull request plan will now show this object changing, because the SHA is new each time. That noise is the cost of putting a marker in Terraform. Real pipelines often write it in a separate deploy step. Here it's the cheapest way to make a promotion visible.</p>
+<h3 id="2-pass-the-commit-into-the-environments">2. Pass the commit into the environments<a class="headerlink" href="#2-pass-the-commit-into-the-environments" title="Permanent link">&para;</a></h3>
+<p>Replace <code>envs/dev/main.tf</code>, and add the variable to <code>envs/dev/variables.tf</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">locals</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">environment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"dev"</span>
+<span class="p">}</span>
+
+<span class="kr">provider</span><span class="w"> </span><span class="nv">"aws"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">region</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.region</span>
+
+<span class="w">  </span><span class="nb">default_tags</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nb">tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="na">Project</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"cicd-lab"</span>
+<span class="w">      </span><span class="na">Environment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">local.environment</span>
+<span class="w">      </span><span class="na">ManagedBy</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"terraform"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kr">module</span><span class="w"> </span><span class="nv">"site"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"../../modules/site"</span>
+
+<span class="w">  </span><span class="na">environment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">local.environment</span>
+<span class="w">  </span><span class="na">content_dir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"${path.root}/../../website"</span>
+<span class="w">  </span><span class="na">git_sha</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="nv">var.git_sha</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>&gt;&gt;<span class="w"> </span>envs/dev/variables.tf<span class="w"> </span><span class="s">&lt;&lt;'HCL'</span>
+
+<span class="s">variable "git_sha" {</span>
+<span class="s">  type        = string</span>
+<span class="s">  description = "Commit being deployed. The pipeline sets this."</span>
+<span class="s">  default     = "local"</span>
+<span class="s">}</span>
+<span class="s">HCL</span>
+</code></pre></div>
+<h3 id="3-create-the-prod-environment-from-dev">3. Create the prod environment from dev<a class="headerlink" href="#3-create-the-prod-environment-from-dev" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>envs/prod
+cp<span class="w"> </span>envs/dev/*.tf<span class="w"> </span>envs/dev/.terraform.lock.hcl<span class="w"> </span>envs/prod/
+sed<span class="w"> </span>-i.bak<span class="w"> </span><span class="s1">'s/"dev"/"prod"/; s#cicd-lab/dev/#cicd-lab/prod/#'</span><span class="w"> </span>envs/prod/main.tf<span class="w"> </span>envs/prod/versions.tf
+rm<span class="w"> </span>envs/prod/*.bak
+diff<span class="w"> </span>-r<span class="w"> </span>envs/dev<span class="w"> </span>envs/prod
+</code></pre></div>
+<p>The diff prints two differences: the <code>environment</code> local and the state key. That's the whole point. If dev and prod differ in more than names and state, they stop being comparable, and what you learned in dev says little about prod. The Terraform track (tf-201, environments) covers the alternatives to directories, such as workspaces, and why this layout is the one to default to.</p>
+<p>Each environment has its own state key, <code>cicd-lab/dev/terraform.tfstate</code> and <code>cicd-lab/prod/terraform.tfstate</code>. A mistake in prod's state can't touch dev's.</p>
+<h3 id="4-give-each-environment-its-own-role">4. Give each environment its own role<a class="headerlink" href="#4-give-each-environment-its-own-role" title="Permanent link">&para;</a></h3>
+<p>Replace <code>bootstrap/main.tf</code> and <code>bootstrap/outputs.tf</code>. <code>variables.tf</code> and <code>versions.tf</code> stay as they were.</p>
+<div class="highlight"><pre><span></span><code><span class="nb">locals</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">repo</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="nv">var.github_repo</span>
+<span class="w">  </span><span class="na">oidc_host</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s2">"token.actions.githubusercontent.com"</span>
+<span class="w">  </span><span class="na">environments</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">toset</span><span class="p">([</span><span class="s2">"dev", "prod"</span><span class="p">])</span>
+<span class="w">  </span><span class="na">state_arn</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s2">"arn:aws:s3:::${var.state_bucket}"</span>
+<span class="p">}</span>
+
+<span class="kr">provider</span><span class="w"> </span><span class="nv">"aws"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">region</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.region</span>
+
+<span class="w">  </span><span class="nb">default_tags</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nb">tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="na">Project</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"cicd-lab"</span>
+<span class="w">      </span><span class="na">Environment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"shared"</span>
+<span class="w">      </span><span class="na">ManagedBy</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"terraform"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"aws_iam_openid_connect_provider"</span><span class="w"> </span><span class="nv">"github"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">url</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://${local.oidc_host}"</span>
+<span class="w">  </span><span class="na">client_id_list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"sts.amazonaws.com"</span><span class="p">]</span>
+<span class="p">}</span>
+
+<span class="kr">data</span><span class="w"> </span><span class="nc">"aws_iam_policy_document"</span><span class="w"> </span><span class="nv">"plan_trust"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nb">statement</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">actions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"sts:AssumeRoleWithWebIdentity"</span><span class="p">]</span>
+
+<span class="w">    </span><span class="nb">principals</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="na">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"Federated"</span>
+<span class="w">      </span><span class="na">identifiers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="nv">aws_iam_openid_connect_provider.github.arn</span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nb">condition</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="na">test</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"StringEquals"</span>
+<span class="w">      </span><span class="na">variable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"${local.oidc_host}:aud"</span>
+<span class="w">      </span><span class="na">values</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"sts.amazonaws.com"</span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nb">condition</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="na">test</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"StringEquals"</span>
+<span class="w">      </span><span class="na">variable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"${local.oidc_host}:sub"</span>
+<span class="w">      </span><span class="na">values</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="s2">"repo:${local.repo}:pull_request"</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"repo:${local.repo}:ref:refs/heads/main"</span><span class="p">,</span>
+<span class="w">      </span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kr">data</span><span class="w"> </span><span class="nc">"aws_iam_policy_document"</span><span class="w"> </span><span class="nv">"plan"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nb">statement</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">sid</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"ReadLabBuckets"</span>
+<span class="w">    </span><span class="na">actions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"s3:Get*", "s3:List*"</span><span class="p">]</span>
+<span class="w">    </span><span class="na">resources</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">flatten</span><span class="p">([</span>
+<span class="w">      </span><span class="err">for</span><span class="w"> </span><span class="err">env</span><span class="w"> </span><span class="err">in</span><span class="w"> </span><span class="nv">local.environments</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"arn:aws:s3:::cicd-lab-${env}-*", "arn:aws:s3:::cicd-lab-${env}-*/*"</span><span class="p">]</span>
+<span class="w">    </span><span class="p">])</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nb">statement</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">sid</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"ReadCloudFront"</span>
+<span class="w">    </span><span class="na">actions</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"cloudfront:Get*", "cloudfront:List*"</span><span class="p">]</span>
+<span class="w">    </span><span class="na">resources</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"*"</span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nb">statement</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">sid</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"ReadState"</span>
+<span class="w">    </span><span class="na">actions</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"s3:GetObject"</span><span class="p">]</span>
+<span class="w">    </span><span class="na">resources</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="err">for</span><span class="w"> </span><span class="err">env</span><span class="w"> </span><span class="err">in</span><span class="w"> </span><span class="nv">local.environments</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"${local.state_arn}/cicd-lab/${env}/*"</span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nb">statement</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">sid</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"ListStateBucket"</span>
+<span class="w">    </span><span class="na">actions</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"s3:ListBucket"</span><span class="p">]</span>
+<span class="w">    </span><span class="na">resources</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="nv">local.state_arn</span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"aws_iam_role"</span><span class="w"> </span><span class="nv">"plan"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">name</span><span class="w">               </span><span class="o">=</span><span class="w"> </span><span class="s2">"cicd-lab-plan"</span>
+<span class="w">  </span><span class="na">description</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"Read-only. Assumed by pull request and main branch plan jobs."</span>
+<span class="w">  </span><span class="na">assume_role_policy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">data.aws_iam_policy_document.plan_trust.json</span>
+<span class="p">}</span>
+
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"aws_iam_role_policy"</span><span class="w"> </span><span class="nv">"plan"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">name</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"plan"</span>
+<span class="w">  </span><span class="na">role</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_iam_role.plan.id</span>
+<span class="w">  </span><span class="na">policy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">data.aws_iam_policy_document.plan.json</span>
+<span class="p">}</span>
+
+<span class="kr">data</span><span class="w"> </span><span class="nc">"aws_iam_policy_document"</span><span class="w"> </span><span class="nv">"apply_trust"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">for_each</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">local.environments</span>
+
+<span class="w">  </span><span class="nb">statement</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">actions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"sts:AssumeRoleWithWebIdentity"</span><span class="p">]</span>
+
+<span class="w">    </span><span class="nb">principals</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="na">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"Federated"</span>
+<span class="w">      </span><span class="na">identifiers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="nv">aws_iam_openid_connect_provider.github.arn</span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nb">condition</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="na">test</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"StringEquals"</span>
+<span class="w">      </span><span class="na">variable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"${local.oidc_host}:aud"</span>
+<span class="w">      </span><span class="na">values</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"sts.amazonaws.com"</span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nb">condition</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="na">test</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"StringEquals"</span>
+<span class="w">      </span><span class="na">variable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"${local.oidc_host}:sub"</span>
+<span class="w">      </span><span class="na">values</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"repo:${local.repo}:environment:${each.key}"</span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kr">data</span><span class="w"> </span><span class="nc">"aws_iam_policy_document"</span><span class="w"> </span><span class="nv">"apply"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">for_each</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">local.environments</span>
+
+<span class="w">  </span><span class="nb">statement</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">sid</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"ManageEnvironmentBucket"</span>
+<span class="w">    </span><span class="na">actions</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"s3:*"</span><span class="p">]</span>
+<span class="w">    </span><span class="na">resources</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"arn:aws:s3:::cicd-lab-${each.key}-*", "arn:aws:s3:::cicd-lab-${each.key}-*/*"</span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nb">statement</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">sid</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"ManageCloudFront"</span>
+<span class="w">    </span><span class="na">actions</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"cloudfront:*"</span><span class="p">]</span>
+<span class="w">    </span><span class="na">resources</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"*"</span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nb">statement</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">sid</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"ReadWriteEnvironmentState"</span>
+<span class="w">    </span><span class="na">actions</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"s3:GetObject", "s3:PutObject", "s3:DeleteObject"</span><span class="p">]</span>
+<span class="w">    </span><span class="na">resources</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"${local.state_arn}/cicd-lab/${each.key}/*"</span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nb">statement</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="na">sid</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"ListStateBucket"</span>
+<span class="w">    </span><span class="na">actions</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"s3:ListBucket"</span><span class="p">]</span>
+<span class="w">    </span><span class="na">resources</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="nv">local.state_arn</span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"aws_iam_role"</span><span class="w"> </span><span class="nv">"apply"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">for_each</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">local.environments</span>
+
+<span class="w">  </span><span class="na">name</span><span class="w">               </span><span class="o">=</span><span class="w"> </span><span class="s2">"cicd-lab-${each.key}-apply"</span>
+<span class="w">  </span><span class="na">description</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"Applies the ${each.key} environment. Assumed only by jobs that target the ${each.key} GitHub environment."</span>
+<span class="w">  </span><span class="na">assume_role_policy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">data.aws_iam_policy_document.apply_trust[each.key].json</span>
+<span class="p">}</span>
+
+<span class="kr">resource</span><span class="w"> </span><span class="nc">"aws_iam_role_policy"</span><span class="w"> </span><span class="nv">"apply"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">for_each</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">local.environments</span>
+
+<span class="w">  </span><span class="na">name</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"apply"</span>
+<span class="w">  </span><span class="na">role</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_iam_role.apply[each.key].id</span>
+<span class="w">  </span><span class="na">policy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">data.aws_iam_policy_document.apply[each.key].json</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="kr">output</span><span class="w"> </span><span class="nv">"plan_role_arn"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Read-only role for pull request and main branch plans."</span>
+<span class="w">  </span><span class="na">value</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_iam_role.plan.arn</span>
+<span class="p">}</span>
+
+<span class="kr">output</span><span class="w"> </span><span class="nv">"apply_role_arns"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Apply role per environment."</span>
+<span class="w">  </span><span class="nb">value</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">for</span><span class="w"> </span><span class="err">env</span><span class="p">,</span><span class="w"> </span><span class="err">role</span><span class="w"> </span><span class="err">in</span><span class="w"> </span><span class="nv">aws_iam_role.apply</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="na">env</span><span class="w"> </span><span class="o">=</span><span class="err">&gt;</span><span class="w"> </span><span class="nv">role.arn</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The shared plan role now reads both environments. The single <code>cicd-lab-apply</code> role is gone, replaced by <code>cicd-lab-dev-apply</code> and <code>cicd-lab-prod-apply</code>. Look at what changed in the trust policy: the <code>sub</code> is now <code>repo:OWNER/REPO:environment:dev</code> or <code>...:environment:prod</code>, not the <code>main</code> branch. The old role trusted any job on <code>main</code>. These trust only a job that cleared its environment's protection.</p>
+<p>Apply it from your laptop, before you merge anything:</p>
+<div class="highlight"><pre><span></span><code>terraform<span class="w"> </span>-chdir<span class="o">=</span>bootstrap<span class="w"> </span>init<span class="w"> </span>-backend-config<span class="o">=</span><span class="s2">"bucket=</span><span class="nv">$STATE_BUCKET</span><span class="s2">"</span>
+terraform<span class="w"> </span>-chdir<span class="o">=</span>bootstrap<span class="w"> </span>apply<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-var<span class="w"> </span><span class="s2">"github_repo=</span><span class="nv">$OWNER</span><span class="s2">/cicd-lab"</span><span class="w"> </span>-var<span class="w"> </span><span class="s2">"state_bucket=</span><span class="nv">$STATE_BUCKET</span><span class="s2">"</span>
+</code></pre></div>
+<p>The plan should end with <code>Plan: 4 to add, 1 to change, 2 to destroy.</code> That's the two new apply roles and their policies, the plan role's policy widened to cover prod, and the old apply role and its policy removed. Until the pipeline change merges, the <code>main</code> workflow from lab 103 has no role to assume, so don't push to <code>main</code> in between.</p>
+<h3 id="5-create-the-github-environments">5. Create the GitHub Environments<a class="headerlink" href="#5-create-the-github-environments" title="Permanent link">&para;</a></h3>
+<p>Environments are settings in GitHub, not files in the repo. The API makes them repeatable. First dev, restricted to <code>main</code> and with no reviewers:</p>
+<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>api<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="s2">"repos/</span><span class="nv">$REPO</span><span class="s2">/environments/dev"</span><span class="w"> </span>--input<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'JSON'</span>
+<span class="s">{ "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true } }</span>
+<span class="s">JSON</span>
+gh<span class="w"> </span>api<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"repos/</span><span class="nv">$REPO</span><span class="s2">/environments/dev/deployment-branch-policies"</span><span class="w"> </span>-f<span class="w"> </span><span class="nv">name</span><span class="o">=</span>main<span class="w"> </span>-f<span class="w"> </span><span class="nv">type</span><span class="o">=</span>branch
+</code></pre></div>
+<p>Then prod, with you as the required reviewer:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">USER_ID</span><span class="o">=</span><span class="k">$(</span>gh<span class="w"> </span>api<span class="w"> </span>user<span class="w"> </span>-q<span class="w"> </span>.id<span class="k">)</span>
+
+gh<span class="w"> </span>api<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="s2">"repos/</span><span class="nv">$REPO</span><span class="s2">/environments/prod"</span><span class="w"> </span>--input<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;JSON</span>
+<span class="s">{</span>
+<span class="s">  "reviewers": [{ "type": "User", "id": $USER_ID }],</span>
+<span class="s">  "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true }</span>
+<span class="s">}</span>
+<span class="s">JSON</span>
+gh<span class="w"> </span>api<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"repos/</span><span class="nv">$REPO</span><span class="s2">/environments/prod/deployment-branch-policies"</span><span class="w"> </span>-f<span class="w"> </span><span class="nv">name</span><span class="o">=</span>main<span class="w"> </span>-f<span class="w"> </span><span class="nv">type</span><span class="o">=</span>branch
+</code></pre></div>
+<p>You're a team of one, so you approve your own deployment. On a real team you'd list the people who own production, and turn on "prevent self-review" so the author of a change can't also approve its release. If the reviewer call fails with a message about reviewers not being available, the repository is private on a plan that doesn't include them. Make the repository public.</p>
+<p>Now set each environment's role ARN. Both use the same variable name, <code>AWS_APPLY_ROLE_ARN</code>, with a different value, which is what lets one workflow serve both:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">ROLES</span><span class="o">=</span><span class="k">$(</span>terraform<span class="w"> </span>-chdir<span class="o">=</span>bootstrap<span class="w"> </span>output<span class="w"> </span>-json<span class="w"> </span>apply_role_arns<span class="k">)</span>
+gh<span class="w"> </span>variable<span class="w"> </span><span class="nb">set</span><span class="w"> </span>AWS_APPLY_ROLE_ARN<span class="w"> </span>--env<span class="w"> </span>dev<span class="w">  </span>--body<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>jq<span class="w"> </span>-r<span class="w"> </span>.dev<span class="w">  </span><span class="o">&lt;&lt;&lt;</span><span class="s2">"</span><span class="nv">$ROLES</span><span class="s2">"</span><span class="k">)</span><span class="s2">"</span>
+gh<span class="w"> </span>variable<span class="w"> </span><span class="nb">set</span><span class="w"> </span>AWS_APPLY_ROLE_ARN<span class="w"> </span>--env<span class="w"> </span>prod<span class="w"> </span>--body<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>jq<span class="w"> </span>-r<span class="w"> </span>.prod<span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="s2">"</span><span class="nv">$ROLES</span><span class="s2">"</span><span class="k">)</span><span class="s2">"</span>
+gh<span class="w"> </span>variable<span class="w"> </span>delete<span class="w"> </span>AWS_APPLY_ROLE_ARN
+</code></pre></div>
+<p>The last line removes the repository-level variable from lab 102, which pointed at the role you just destroyed. <code>TF_STATE_BUCKET</code> and <code>AWS_PLAN_ROLE_ARN</code> stay repository-level because every environment shares them.</p>
+<h3 id="6-replace-the-workflow-with-a-reusable-one">6. Replace the workflow with a reusable one<a class="headerlink" href="#6-replace-the-workflow-with-a-reusable-one" title="Permanent link">&para;</a></h3>
+<p>Lab 103 had one workflow with a <code>plan</code> job and an <code>apply</code> job hard-wired to dev. Delete it and write four files. Two are reusable workflows holding the logic, parameterized by environment. Two are small callers.</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>rm<span class="w"> </span>.github/workflows/terraform.yml
+</code></pre></div>
+<p><code>_plan.yml</code> plans one environment. A leading <code>_</code> is a naming habit for files that are only called, never triggered directly.</p>
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>&gt;<span class="w"> </span>.github/workflows/_plan.yml<span class="w"> </span><span class="s">&lt;&lt;'YAML'</span>
+<span class="s">name: plan</span>
+
+<span class="s">on:</span>
+<span class="s">  workflow_call:</span>
+<span class="s">    inputs:</span>
+<span class="s">      environment:</span>
+<span class="s">        description: Environment directory under envs/ to plan.</span>
+<span class="s">        type: string</span>
+<span class="s">        required: true</span>
+<span class="s">      save-plan:</span>
+<span class="s">        description: Upload the plan so a later job can apply it.</span>
+<span class="s">        type: boolean</span>
+<span class="s">        default: false</span>
+
+<span class="s">permissions:</span>
+<span class="s">  contents: read</span>
+
+<span class="s">env:</span>
+<span class="s">  AWS_REGION: us-east-1</span>
+<span class="s">  TF_IN_AUTOMATION: "true"</span>
+<span class="s">  TF_INPUT: "false"</span>
+<span class="s">  TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}</span>
+<span class="s">  TF_VAR_git_sha: ${{ github.event.pull_request.head.sha || github.sha }}</span>
+
+<span class="s">jobs:</span>
+<span class="s">  plan:</span>
+<span class="s">    name: plan ${{ inputs.environment }}</span>
+<span class="s">    runs-on: ubuntu-latest</span>
+<span class="s">    timeout-minutes: 15</span>
+<span class="s">    permissions:</span>
+<span class="s">      contents: read</span>
+<span class="s">      id-token: write</span>
+<span class="s">    defaults:</span>
+<span class="s">      run:</span>
+<span class="s">        working-directory: envs/${{ inputs.environment }}</span>
+<span class="s">    steps:</span>
+<span class="s">      - uses: actions/checkout@v7</span>
+
+<span class="s">      - uses: hashicorp/setup-terraform@v4</span>
+<span class="s">        with:</span>
+<span class="s">          terraform_version: "1.17.3"</span>
+<span class="s">          terraform_wrapper: false</span>
+
+<span class="s">      - uses: aws-actions/configure-aws-credentials@v6</span>
+<span class="s">        with:</span>
+<span class="s">          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}</span>
+<span class="s">          aws-region: ${{ env.AWS_REGION }}</span>
+
+<span class="s">      - name: Init</span>
+<span class="s">        run: terraform init -backend-config="bucket=${TF_STATE_BUCKET}"</span>
+
+<span class="s">      - name: Plan</span>
+<span class="s">        run: terraform plan -lock=false -out=tfplan</span>
+
+<span class="s">      - name: Post plan to job summary</span>
+<span class="s">        env:</span>
+<span class="s">          ENVIRONMENT: ${{ inputs.environment }}</span>
+<span class="s">        run: |</span>
+<span class="s">          {</span>
+<span class="s">            echo "### Terraform plan: ${ENVIRONMENT}"</span>
+<span class="s">            echo '```text'</span>
+<span class="s">            terraform show -no-color tfplan</span>
+<span class="s">            echo '```'</span>
+<span class="s">          } &gt;&gt; "${GITHUB_STEP_SUMMARY}"</span>
+
+<span class="s">      - name: Save plan</span>
+<span class="s">        if: inputs.save-plan</span>
+<span class="s">        uses: actions/upload-artifact@v7</span>
+<span class="s">        with:</span>
+<span class="s">          name: tfplan-${{ inputs.environment }}</span>
+<span class="s">          path: envs/${{ inputs.environment }}/tfplan</span>
+<span class="s">          retention-days: 3</span>
+<span class="s">          if-no-files-found: error</span>
+<span class="s">YAML</span>
+</code></pre></div>
+<p><code>_apply.yml</code> applies one environment. This is where the environment is declared.</p>
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>&gt;<span class="w"> </span>.github/workflows/_apply.yml<span class="w"> </span><span class="s">&lt;&lt;'YAML'</span>
+<span class="s">name: apply</span>
+
+<span class="s">on:</span>
+<span class="s">  workflow_call:</span>
+<span class="s">    inputs:</span>
+<span class="s">      environment:</span>
+<span class="s">        description: GitHub environment and envs/ directory to apply.</span>
+<span class="s">        type: string</span>
+<span class="s">        required: true</span>
+
+<span class="s">permissions:</span>
+<span class="s">  contents: read</span>
+
+<span class="s">env:</span>
+<span class="s">  AWS_REGION: us-east-1</span>
+<span class="s">  TF_IN_AUTOMATION: "true"</span>
+<span class="s">  TF_INPUT: "false"</span>
+<span class="s">  TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}</span>
+
+<span class="s">jobs:</span>
+<span class="s">  apply:</span>
+<span class="s">    name: apply ${{ inputs.environment }}</span>
+<span class="s">    runs-on: ubuntu-latest</span>
+<span class="s">    timeout-minutes: 30</span>
+<span class="s">    environment: ${{ inputs.environment }}</span>
+<span class="s">    concurrency:</span>
+<span class="s">      group: terraform-apply-${{ inputs.environment }}</span>
+<span class="s">      cancel-in-progress: false</span>
+<span class="s">    permissions:</span>
+<span class="s">      contents: read</span>
+<span class="s">      id-token: write</span>
+<span class="s">    defaults:</span>
+<span class="s">      run:</span>
+<span class="s">        working-directory: envs/${{ inputs.environment }}</span>
+<span class="s">    steps:</span>
+<span class="s">      - uses: actions/checkout@v7</span>
+
+<span class="s">      - uses: hashicorp/setup-terraform@v4</span>
+<span class="s">        with:</span>
+<span class="s">          terraform_version: "1.17.3"</span>
+<span class="s">          terraform_wrapper: false</span>
+
+<span class="s">      - uses: actions/download-artifact@v8</span>
+<span class="s">        with:</span>
+<span class="s">          name: tfplan-${{ inputs.environment }}</span>
+<span class="s">          path: envs/${{ inputs.environment }}</span>
+
+<span class="s">      - uses: aws-actions/configure-aws-credentials@v6</span>
+<span class="s">        with:</span>
+<span class="s">          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}</span>
+<span class="s">          aws-region: ${{ env.AWS_REGION }}</span>
+
+<span class="s">      - name: Init</span>
+<span class="s">        run: terraform init -backend-config="bucket=${TF_STATE_BUCKET}"</span>
+
+<span class="s">      - name: Apply the saved plan</span>
+<span class="s">        run: terraform apply tfplan</span>
+<span class="s">YAML</span>
+</code></pre></div>
+<p><code>plan.yml</code> runs on pull requests. A matrix calls the reusable plan once for each environment, so a reviewer sees both plans before merging.</p>
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>&gt;<span class="w"> </span>.github/workflows/plan.yml<span class="w"> </span><span class="s">&lt;&lt;'YAML'</span>
+<span class="s">name: plan</span>
+
+<span class="s">on:</span>
+<span class="s">  pull_request:</span>
+
+<span class="s">permissions:</span>
+<span class="s">  contents: read</span>
+
+<span class="s">concurrency:</span>
+<span class="s">  group: plan-${{ github.head_ref }}</span>
+<span class="s">  cancel-in-progress: true</span>
+
+<span class="s">jobs:</span>
+<span class="s">  plan:</span>
+<span class="s">    strategy:</span>
+<span class="s">      fail-fast: false</span>
+<span class="s">      matrix:</span>
+<span class="s">        environment: [dev, prod]</span>
+<span class="s">    uses: ./.github/workflows/_plan.yml</span>
+<span class="s">    with:</span>
+<span class="s">      environment: ${{ matrix.environment }}</span>
+<span class="s">    permissions:</span>
+<span class="s">      contents: read</span>
+<span class="s">      id-token: write</span>
+<span class="s">YAML</span>
+</code></pre></div>
+<p><code>deploy.yml</code> runs on push to <code>main</code> and is the promotion itself.</p>
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>&gt;<span class="w"> </span>.github/workflows/deploy.yml<span class="w"> </span><span class="s">&lt;&lt;'YAML'</span>
+<span class="s">name: deploy</span>
+
+<span class="s">on:</span>
+<span class="s">  push:</span>
+<span class="s">    branches: [main]</span>
+
+<span class="s">permissions:</span>
+<span class="s">  contents: read</span>
+
+<span class="s">jobs:</span>
+<span class="s">  plan-dev:</span>
+<span class="s">    uses: ./.github/workflows/_plan.yml</span>
+<span class="s">    with:</span>
+<span class="s">      environment: dev</span>
+<span class="s">      save-plan: true</span>
+<span class="s">    permissions:</span>
+<span class="s">      contents: read</span>
+<span class="s">      id-token: write</span>
+
+<span class="s">  apply-dev:</span>
+<span class="s">    needs: plan-dev</span>
+<span class="s">    uses: ./.github/workflows/_apply.yml</span>
+<span class="s">    with:</span>
+<span class="s">      environment: dev</span>
+<span class="s">    permissions:</span>
+<span class="s">      contents: read</span>
+<span class="s">      id-token: write</span>
+
+<span class="s">  plan-prod:</span>
+<span class="s">    needs: apply-dev</span>
+<span class="s">    uses: ./.github/workflows/_plan.yml</span>
+<span class="s">    with:</span>
+<span class="s">      environment: prod</span>
+<span class="s">      save-plan: true</span>
+<span class="s">    permissions:</span>
+<span class="s">      contents: read</span>
+<span class="s">      id-token: write</span>
+
+<span class="s">  apply-prod:</span>
+<span class="s">    needs: plan-prod</span>
+<span class="s">    uses: ./.github/workflows/_apply.yml</span>
+<span class="s">    with:</span>
+<span class="s">      environment: prod</span>
+<span class="s">    permissions:</span>
+<span class="s">      contents: read</span>
+<span class="s">      id-token: write</span>
+<span class="s">YAML</span>
+</code></pre></div>
+<p>Here's what to take from those four files.</p>
+<p>Both environments run the same two reusable workflows. The only thing that differs is the <code>environment</code> input. Fix a bug in the apply logic once and both environments get the fix. This is the "one definition" property: if dev and prod have separate copies of a workflow, they drift, and prod is where you find out.</p>
+<p>In <code>_apply.yml</code>, <code>environment: ${{ inputs.environment }}</code> does three things. It makes the job wait for that environment's reviewers before it starts. It makes <code>vars.AWS_APPLY_ROLE_ARN</code> resolve to the environment's value. And it makes the OIDC token's subject <code>repo:OWNER/REPO:environment:NAME</code>. Remove that line and the job runs as <code>ref:refs/heads/main</code>, which neither apply role trusts, and the credentials step fails. The job can't skip the gate by forgetting it.</p>
+<p><code>deploy.yml</code> is a chain. <code>plan-dev</code> produces a plan, <code>apply-dev</code> applies it, and only then does <code>plan-prod</code> start, so the prod plan is computed after dev succeeded and is the one a reviewer reads. <code>apply-prod</code> then stops at the environment gate. If dev fails, nothing downstream runs.</p>
+<p>Every job checks out <code>github.sha</code>, the commit that triggered the run. If another pull request merges while prod is waiting for approval, this run still applies its own commit, not the new <code>main</code>. That's the promotion guarantee. The commit that was proven in dev is the commit that ships.</p>
+<p>The plan file for each environment is stored with <code>retention-days: 3</code>. A reviewer who comes back after the weekend can still approve. If approval takes longer, the apply job can't find the artifact and fails, and you re-run the workflow for a fresh plan. A plan that old shouldn't be trusted anyway.</p>
+<p>Callers must grant <code>id-token: write</code> themselves. A called workflow can narrow the permissions it inherits but never widen them. Leave it off the caller and the reusable workflow's jobs ask for something they aren't allowed to have.</p>
+<p>The <code>apply</code> job also has its own <code>concurrency</code> group per environment, with <code>cancel-in-progress: false</code>, so two applies to the same environment queue instead of racing.</p>
+<h3 id="7-fix-the-required-checks">7. Fix the required checks<a class="headerlink" href="#7-fix-the-required-checks" title="Permanent link">&para;</a></h3>
+<p>The <code>plan</code> check from lab 103 no longer exists, and a required check that never reports blocks the merge forever. Drop it for now:</p>
+<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>api<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="s2">"repos/</span><span class="nv">$REPO</span><span class="s2">/branches/main/protection"</span><span class="w"> </span>--input<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'JSON'</span>
+<span class="s">{</span>
+<span class="s">  "required_status_checks": { "strict": true, "contexts": ["checks"] },</span>
+<span class="s">  "enforce_admins": true,</span>
+<span class="s">  "required_pull_request_reviews": { "required_approving_review_count": 0 },</span>
+<span class="s">  "required_linear_history": true,</span>
+<span class="s">  "restrictions": null</span>
+<span class="s">}</span>
+<span class="s">JSON</span>
+</code></pre></div>
+<h3 id="8-open-the-pull-request-and-read-two-plans">8. Open the pull request and read two plans<a class="headerlink" href="#8-open-the-pull-request-and-read-two-plans" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>add<span class="w"> </span>.
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Add prod environment and promotion pipeline"</span>
+git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>add-prod
+gh<span class="w"> </span>pr<span class="w"> </span>create<span class="w"> </span>--fill
+gh<span class="w"> </span>pr<span class="w"> </span>checks<span class="w"> </span>--watch
+</code></pre></div>
+<p><code>gh pr checks</code> lists the new plan jobs by their full names, one for dev and one for prod. Copy those exact names, add them to <code>contexts</code> in the protection call from step 7, and run it again once this pull request merges. Matching them by hand is the only reliable way, because the names are built from the caller and called workflow.</p>
+<p>Open the run summaries. The dev plan should show one addition, the new <code>deployed.json</code> object. The prod plan should show every resource as an addition, since prod doesn't exist yet. Read the prod plan as a reviewer. Is anything in it named dev? Does the bucket name end in <code>-prod-</code> and your account ID? A wrong environment name here is the kind of mistake the plan exists to catch.</p>
+<h3 id="9-merge-and-promote">9. Merge, and promote<a class="headerlink" href="#9-merge-and-promote" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>pr<span class="w"> </span>merge<span class="w"> </span>--squash<span class="w"> </span>--delete-branch
+gh<span class="w"> </span>run<span class="w"> </span>watch
+</code></pre></div>
+<p>Choose the <code>deploy</code> run. <code>plan-dev</code> and <code>apply-dev</code> complete on their own. Then <code>plan-prod</code> runs, and <code>apply-prod</code> stops with a status of waiting. Nothing has changed in prod yet.</p>
+<p>Read the prod plan on the run's summary page (<code>gh run view --web</code>), then approve. In the web UI that's the Review deployments button on the run page. From the CLI:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">RUN_ID</span><span class="o">=</span><span class="k">$(</span>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--workflow<span class="w"> </span>deploy.yml<span class="w"> </span>--limit<span class="w"> </span><span class="m">1</span><span class="w"> </span>--json<span class="w"> </span>databaseId<span class="w"> </span>-q<span class="w"> </span><span class="s1">'.[0].databaseId'</span><span class="k">)</span>
+<span class="nv">ENV_ID</span><span class="o">=</span><span class="k">$(</span>gh<span class="w"> </span>api<span class="w"> </span><span class="s2">"repos/</span><span class="nv">$REPO</span><span class="s2">/actions/runs/</span><span class="nv">$RUN_ID</span><span class="s2">/pending_deployments"</span><span class="w"> </span>-q<span class="w"> </span><span class="s1">'.[0].environment.id'</span><span class="k">)</span>
+
+gh<span class="w"> </span>api<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"repos/</span><span class="nv">$REPO</span><span class="s2">/actions/runs/</span><span class="nv">$RUN_ID</span><span class="s2">/pending_deployments"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-F<span class="w"> </span><span class="s2">"environment_ids[]=</span><span class="nv">$ENV_ID</span><span class="s2">"</span><span class="w"> </span>-f<span class="w"> </span><span class="nv">state</span><span class="o">=</span>approved<span class="w"> </span>-f<span class="w"> </span><span class="nv">comment</span><span class="o">=</span><span class="s2">"Reviewed the prod plan"</span>
+</code></pre></div>
+<p>If you merge two changes in a row, you can end up with two runs waiting. Approve the newest and reject the older one: the newest run contains everything the older one did. Rejecting is the same call with <code>-f state=rejected</code>.</p>
+<p>When the apply finishes, the log ends with an <code>Apply complete!</code> line. CloudFront can take several minutes the first time.</p>
+<h3 id="10-prove-both-environments-run-the-same-commit">10. Prove both environments run the same commit<a class="headerlink" href="#10-prove-both-environments-run-the-same-commit" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span>env<span class="w"> </span><span class="k">in</span><span class="w"> </span>dev<span class="w"> </span>prod<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span>terraform<span class="w"> </span>-chdir<span class="o">=</span>envs/<span class="nv">$env</span><span class="w"> </span>init<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span><span class="w"> </span>-backend-config<span class="o">=</span><span class="s2">"bucket=</span><span class="nv">$STATE_BUCKET</span><span class="s2">"</span><span class="w"> </span>&gt;/dev/null
+<span class="w">  </span><span class="nv">url</span><span class="o">=</span><span class="k">$(</span>terraform<span class="w"> </span>-chdir<span class="o">=</span>envs/<span class="nv">$env</span><span class="w"> </span>output<span class="w"> </span>-raw<span class="w"> </span>url<span class="k">)</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$env</span><span class="s2">: </span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$url</span><span class="s2">/deployed.json"</span><span class="k">)</span><span class="s2">"</span>
+<span class="k">done</span>
+
+git<span class="w"> </span>fetch<span class="w"> </span>origin<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>rev-parse<span class="w"> </span>origin/main
+</code></pre></div>
+<p>Both lines print an object with the same <code>git_sha</code>, and the last command prints that same SHA, as long as nothing has merged since. Only <code>environment</code> differs. One commit, two environments, nothing rebuilt in between.</p>
+<h3 id="11-see-the-gate-refuse-a-branch">11. See the gate refuse a branch<a class="headerlink" href="#11-see-the-gate-refuse-a-branch" title="Permanent link">&para;</a></h3>
+<p>The environment's branch policy only allows <code>main</code>. Prove it. On a throwaway branch, add a workflow that tries to use prod:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>probe
+cat<span class="w"> </span>&gt;<span class="w"> </span>.github/workflows/probe.yml<span class="w"> </span><span class="s">&lt;&lt;'YAML'</span>
+<span class="s">name: probe</span>
+
+<span class="s">on: workflow_dispatch</span>
+
+<span class="s">permissions:</span>
+<span class="s">  contents: read</span>
+<span class="s">  id-token: write</span>
+
+<span class="s">jobs:</span>
+<span class="s">  probe:</span>
+<span class="s">    runs-on: ubuntu-latest</span>
+<span class="s">    environment: prod</span>
+<span class="s">    steps:</span>
+<span class="s">      - run: echo "should never get here"</span>
+<span class="s">YAML</span>
+git<span class="w"> </span>add<span class="w"> </span>.<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Probe the prod gate"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>probe
+gh<span class="w"> </span>workflow<span class="w"> </span>run<span class="w"> </span>probe.yml<span class="w"> </span>--ref<span class="w"> </span>probe
+gh<span class="w"> </span>run<span class="w"> </span>watch
+</code></pre></div>
+<p>The run is rejected before any step runs, with a message saying the branch isn't allowed to deploy to <code>prod</code> because of the environment's protection rules. There was no approval to deny and no AWS call to refuse. The branch policy stopped it first. Clean up:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>switch<span class="w"> </span>main
+git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>--delete<span class="w"> </span>probe
+git<span class="w"> </span>branch<span class="w"> </span>-D<span class="w"> </span>probe
+</code></pre></div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>api<span class="w"> </span><span class="s2">"repos/</span><span class="nv">$REPO</span><span class="s2">/environments/prod"</span><span class="w"> </span>-q<span class="w"> </span><span class="s1">'.protection_rules[].type'</span>
+aws<span class="w"> </span>iam<span class="w"> </span>get-role<span class="w"> </span>--role-name<span class="w"> </span>cicd-lab-prod-apply<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--query<span class="w"> </span><span class="s1">'Role.AssumeRolePolicyDocument.Statement[0].Condition.StringEquals'</span>
+</code></pre></div>
+<p>The first prints <code>required_reviewers</code> and <code>branch_policy</code>. The second prints the <code>aud</code> condition and a <code>sub</code> of <code>repo:&lt;you&gt;/cicd-lab:environment:prod</code>. Together with step 10's matching SHAs, that's the whole lab: a gate on who and from where, an AWS role that only the gate can reach, and one commit in both places.</p>
+<h2 id="cleanup">Cleanup<a class="headerlink" href="#cleanup" title="Permanent link">&para;</a></h2>
+<p>Keep both environments if you're continuing to lab 105. To remove them, from your laptop:</p>
+<div class="highlight"><pre><span></span><code>terraform<span class="w"> </span>-chdir<span class="o">=</span>envs/prod<span class="w"> </span>destroy
+terraform<span class="w"> </span>-chdir<span class="o">=</span>envs/dev<span class="w"> </span>destroy
+</code></pre></div>
+<p>The pipeline's roles stay until you tear down the bootstrap stack at the end of lab 105.</p>
+<h2 id="going-further">Going further<a class="headerlink" href="#going-further" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Add a wait timer to prod so it can't be approved for ten minutes after dev finishes. It's an environment setting with <code>wait_timer</code>.</li>
+<li>Move prod to a second AWS account. The workflow barely changes: a different role ARN in the <code>prod</code> environment variable. The plan role needs a counterpart in that account. This is how real organizations separate environments, and it removes the shared-account shortcuts called out in lab 103.</li>
+<li>Add a smoke test job between <code>apply-dev</code> and <code>plan-prod</code> that fetches <code>deployed.json</code> and fails the promotion if the SHA is wrong.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
